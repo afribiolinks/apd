@@ -1,11 +1,12 @@
 /* Afribiolink Academy: shared styles for the introduction and user guide pages
-   Layout: navy brand band hero, then content sections on a cool off-white ground */
+   Layout: white page and white headers with navy text and green accents, as in the logo */
 :root{
-  --bg:#f3f5fa; --surface:#ffffff; --ink:#0c1633; --muted:#56617f; --line:#dce2ee; --soft:#edf1f9;
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --ink:#0c1633; --muted:#56617f; --line:#dce2ee; --soft:#f2f5fb;
   --navy:#002064; --navy-2:#0d3a8f; --accent:#002064; --accent-ink:#ffffff; --link:#0d3a8f;
   --leaf:#4cb814; --leaf-deep:#2f8a0c; --leaf-ink:#002064; --leaf-soft:#e6f5dc; --navy-soft:#e3e9f6; --brand:#002064;
   --mix-soft:linear-gradient(120deg,#e9eefb 0%,#eef6e8 100%);
-  --band:#002064; --band-ink:#ffffff; --band-muted:#b8c6e6; --band-line:rgba(255,255,255,.16);
+  --band:#ffffff; --band-ink:#002064; --band-muted:#4a5677; --band-line:#dce2ee;
   --fwd:#3fa312; --rev:#1f56c9; --warn:#a86a10; --warn-bg:#fbf0dc; --bad:#b3261e; --bad-bg:#fbe5e3; --good:#1f56c9; --good-bg:#e1e9fb;
   --code-bg:#edf1f9;
   --shadow:0 1px 2px rgba(0,35,101,.06),0 10px 30px rgba(0,35,101,.08);
@@ -13,24 +14,6 @@
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#9aa5c3; --line:#223052; --soft:#152243;
-  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --link:#9db4f5;
-  --leaf:#5cc922; --leaf-deep:#6bd545; --leaf-ink:#001640; --leaf-soft:#16301a; --navy-soft:#16244a; --brand:#2350c0;
-  --mix-soft:linear-gradient(120deg,#111d3d 0%,#13291c 100%);
-  --band:#00184d; --band-ink:#ffffff; --band-muted:#a9b9e3; --band-line:rgba(255,255,255,.14);
-  --fwd:#66d23a; --rev:#7fa2ff; --warn:#f0b54a; --warn-bg:#36290f; --bad:#ff7b70; --bad-bg:#3a1a17; --good:#7fa2ff; --good-bg:#16264d;
-  --code-bg:#152243;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#9aa5c3; --line:#223052; --soft:#152243;
-  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --link:#9db4f5;
-  --leaf:#5cc922; --leaf-deep:#6bd545; --leaf-ink:#001640; --leaf-soft:#16301a; --navy-soft:#16244a; --brand:#2350c0;
-  --mix-soft:linear-gradient(120deg,#111d3d 0%,#13291c 100%);
-  --band:#00184d; --band-ink:#ffffff; --band-muted:#a9b9e3; --band-line:rgba(255,255,255,.14);
-  --fwd:#66d23a; --rev:#7fa2ff; --warn:#f0b54a; --warn-bg:#36290f; --bad:#ff7b70; --bad-bg:#3a1a17; --good:#7fa2ff; --good-bg:#16264d;
-  --code-bg:#152243;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3); color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -277,3 +260,35 @@ th{background:var(--mix-soft)}
 .mlist div:nth-child(odd){border-left-color:var(--brand)}
 .doc h2 .num{background:var(--brand)}
 .callout{border-left-color:var(--brand)}
+
+/* ---------- white version ---------- */
+.band{background:
+  radial-gradient(ellipse 55% 90% at 100% 100%,color-mix(in srgb,var(--leaf) 14%,transparent),transparent 70%),
+  radial-gradient(ellipse 40% 70% at 0% 0%,color-mix(in srgb,var(--navy) 6%,transparent),transparent 70%),
+  #ffffff}
+.nav{background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px)}
+.brand img{border:1px solid var(--line)}
+.band .eyebrow,.eyebrow{color:var(--leaf-deep)}
+.hero h1,.ghero h1{color:var(--navy)}
+.hero h1 em{color:var(--leaf-deep)}
+.btn.ghost{color:var(--navy);border-color:var(--navy);background:#ffffff}
+.btn.ghost:hover{background:var(--navy-soft);border-color:var(--navy)}
+.shot{box-shadow:0 18px 50px rgba(0,32,100,.16);border:1px solid var(--line)}
+.helix{opacity:.35}
+.facts .grid{box-shadow:0 10px 30px rgba(0,32,100,.08)}
+.mode,.step,.mlist div,.plain{box-shadow:0 2px 6px rgba(0,32,100,.05),0 12px 30px rgba(0,32,100,.06)}
+.contact .card{background:
+  radial-gradient(ellipse 55% 80% at 100% 100%,color-mix(in srgb,var(--leaf) 16%,transparent),transparent 70%),
+  #ffffff;color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,32,100,.08)}
+.contact .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--navy) 0%,var(--navy) 45%,var(--leaf) 100%)}
+.contact h2{color:var(--navy)}
+.contact p{color:var(--muted)}
+.contact .lockup{border-color:var(--line)}
+.ci{background:var(--soft);border:1px solid var(--line)}
+.ci small{color:var(--muted)}
+.ci b,.ci a{color:var(--navy)}
+.ci button{color:var(--navy);border-color:var(--line);background:#ffffff}
+.ci button:hover{border-color:var(--navy)}
+.toast{background:var(--navy);color:#ffffff}
+.mixband{background:#ffffff;border-block:1px solid var(--line)}
+th{background:var(--soft)}

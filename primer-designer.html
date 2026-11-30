@@ -12,11 +12,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
 <style>
-/* Layout: navy brand band with steps, then input + conditions; results: ranking list beside map/gel, sequence viewer, detail cards */
+/* Layout: white header with steps, then input + conditions; results: ranking list beside map/gel, sequence viewer, detail cards */
 :root{
-  --bg:#f3f5fa; --surface:#ffffff; --ink:#0c1633; --muted:#5a6585; --line:#dce2ee; --soft:#edf1f9;
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --ink:#0c1633; --muted:#5a6585; --line:#dce2ee; --soft:#f2f5fb;
   --navy:#002064; --navy-2:#0d3a8f; --accent:#002064; --accent-ink:#ffffff; --leaf:#4cb814; --leaf-ink:#002064;
-  --band:#002064; --brand:#002064; --band-ink:#ffffff; --band-muted:#b8c6e6;
+  --band:#ffffff; --brand:#002064; --band-ink:#002064; --band-muted:#4a5677;
   --A:#2b8a1a; --C:#1d55c4; --G:#2a2a33; --T:#c8362c;
   --fwd:#3fa312; --fwd-bg:#e3f4d9; --rev:#1f56c9; --rev-bg:#dde7fb;
   --ok:#2c8a14; --good:#1f56c9; --warn:#a86a10; --bad:#b3261e;
@@ -27,26 +28,6 @@
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#97a2c1; --line:#223052; --soft:#152243;
-  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --leaf:#5cc922; --leaf-ink:#001640;
-  --band:#00184d; --brand:#2350c0; --band-ink:#ffffff; --band-muted:#a9b9e3;
-  --A:#5fd04a; --C:#7aa4ff; --G:#e2e4ea; --T:#ff7166;
-  --fwd:#66d23a; --fwd-bg:#183318; --rev:#7fa2ff; --rev-bg:#172a55;
-  --ok:#6bd545; --good:#7fa2ff; --warn:#f0b54a; --bad:#ff7b70;
-  --ok-bg:#16301a; --good-bg:#16264d; --warn-bg:#36290f; --bad-bg:#3a1a17;
-  --gel:#060912; --gelband:#f1eeff; --ladder:#958dc0; --gel-text:#b2acd6;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#97a2c1; --line:#223052; --soft:#152243;
-  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --leaf:#5cc922; --leaf-ink:#001640;
-  --band:#00184d; --brand:#2350c0; --band-ink:#ffffff; --band-muted:#a9b9e3;
-  --A:#5fd04a; --C:#7aa4ff; --G:#e2e4ea; --T:#ff7166;
-  --fwd:#66d23a; --fwd-bg:#183318; --rev:#7fa2ff; --rev-bg:#172a55;
-  --ok:#6bd545; --good:#7fa2ff; --warn:#f0b54a; --bad:#ff7b70;
-  --ok-bg:#16301a; --good-bg:#16264d; --warn-bg:#36290f; --bad-bg:#3a1a17;
-  --gel:#060912; --gelband:#f1eeff; --ladder:#958dc0; --gel-text:#b2acd6;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -345,6 +326,23 @@ details.adv[open] summary{margin-bottom:12px}
 .modebar button[aria-selected="true"]{background:var(--brand);color:#ffffff}
 .panel{border-top-color:var(--brand)}
 .ph .ic{background:var(--brand)}
+
+/* ---------- white version ---------- */
+.band{background:
+  linear-gradient(90deg,var(--navy) 0%,var(--navy) 45%,var(--leaf) 100%) top/100% 5px no-repeat,
+  radial-gradient(ellipse 55% 110% at 100% 100%,color-mix(in srgb,var(--leaf) 13%,transparent),transparent 70%),
+  radial-gradient(ellipse 35% 70% at 0% 0%,color-mix(in srgb,var(--navy) 6%,transparent),transparent 70%),
+  #ffffff;border-bottom:1px solid var(--line)}
+.band h1{color:var(--navy)}
+.band .helix{opacity:.3}
+.logo{box-shadow:none;border:1px solid var(--line)}
+.step{background:var(--soft);border-color:var(--line)}
+.step i{background:#ffffff;border:1px solid var(--line);color:var(--navy)}
+.step.on{background:#ffffff;border-color:var(--navy);color:var(--navy)}
+.step.done i{border-color:var(--leaf)}
+.topbar a{color:var(--band-muted)}
+.topbar a:hover,.topbar .brand{color:var(--navy)}
+.panel,.fig,.tpl,.card,.modebar{box-shadow:0 2px 6px rgba(0,32,100,.05),0 10px 26px rgba(0,32,100,.06)}
 .notes{font-size:12.5px;color:var(--muted)}
 .notes p{margin:0;max-width:85ch}
 .notes a{color:var(--accent);font-weight:600}
