@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amplicon Primer Designer · Afribiolink Academy</title>
+<meta name="description" content="Free primer design tool from Afribiolink Academy. Ranked PCR, qPCR and sequencing primers for one template, or universal degenerate primers from the conserved regions of many sequences.">
+<meta property="og:title" content="Amplicon Primer Designer · Afribiolink Academy">
+<meta property="og:description" content="Design ranked PCR, qPCR and universal primers in your browser, with Tm, Ta, GC%, coverage and a quality score.">
+<meta property="og:image" content="https://afribiolinks.github.io/apd/assets/screens/universal-results.png">
+<meta property="og:url" content="https://afribiolinks.github.io/apd/">
+<link rel="canonical" href="https://afribiolinks.github.io/apd/">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="in">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="Afribiolink logo" width="44" height="33"><span><b>Afribiolink Academy</b><small>Afribiolink Scientific</small></span></a>
+    <nav aria-label="Main">
+      <a href="#modes">Features</a>
+      <a href="#how">How it works</a>
+      <a href="user-guide.html">User guide</a>
+      <a href="#contact">Contact</a>
+      <a class="btn leaf" href="primer-designer.html">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band hero" aria-labelledby="hero-h">
+  <span class="orbit" style="width:900px;height:420px;right:-260px;top:-120px;transform:rotate(-12deg)"></span>
+  <span class="orbit" style="width:700px;height:300px;left:-320px;bottom:-200px;transform:rotate(168deg);opacity:.3"></span>
+  <svg class="helix" viewBox="0 0 1200 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M10 45.7V34.3M28 55.0V25.0M46 61.5V18.5M64 64.0V16.0M82 62.0V18.0M100 55.9V24.1M118 46.9V33.1M154 26.8V53.2M172 19.6V60.4M190 16.2V63.8M208 17.2V62.8M226 22.4V57.6M244 30.9V49.1M280 51.2V28.8M298 59.1V20.9M316 63.4V16.6M334 63.4V16.6M352 59.1V20.9M370 51.2V28.8M406 30.9V49.1M424 22.4V57.6M442 17.2V62.8M460 16.2V63.8M478 19.6V60.4M496 26.8V53.2M532 46.9V33.1M550 55.9V24.1M568 62.0V18.0M586 64.0V16.0M604 61.5V18.5M622 55.0V25.0M640 45.7V34.3M658 35.4V44.6M676 25.9V54.1M694 19.0V61.0M712 16.1V63.9M730 17.6V62.4M748 23.2V56.8M766 32.0V48.0M802 52.2V27.8M820 59.8V20.2M838 63.7V16.3M856 63.2V16.8M874 58.3V21.7M892 50.1V29.9M928 29.9V50.1M946 21.7V58.3M964 16.8V63.2M982 16.3V63.7M1000 20.2V59.8M1018 27.8V52.2M1054 48.0V32.0M1072 56.8V23.2M1090 62.4V17.6M1108 63.9V16.1M1126 61.0V19.0M1144 54.1V25.9M1162 44.6V35.4M1180 34.3V45.7M1198 25.0V55.0" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none"/><path d="M0,40.0 L8,44.6 L16,49.1 L24,53.2 L32,56.8 L40,59.8 L48,62.0 L56,63.4 L64,64.0 L72,63.7 L80,62.4 L88,60.4 L96,57.6 L104,54.1 L112,50.1 L120,45.7 L128,41.2 L136,36.5 L144,32.0 L152,27.8 L160,24.1 L168,20.9 L176,18.5 L184,16.8 L192,16.1 L200,16.2 L208,17.2 L216,19.0 L224,21.7 L232,25.0 L240,28.8 L248,33.1 L256,37.7 L264,42.3 L272,46.9 L280,51.2 L288,55.0 L296,58.3 L304,61.0 L312,62.8 L320,63.8 L328,63.9 L336,63.2 L344,61.5 L352,59.1 L360,55.9 L368,52.2 L376,48.0 L384,43.5 L392,38.8 L400,34.3 L408,29.9 L416,25.9 L424,22.4 L432,19.6 L440,17.6 L448,16.3 L456,16.0 L464,16.6 L472,18.0 L480,20.2 L488,23.2 L496,26.8 L504,30.9 L512,35.4 L520,40.0 L528,44.6 L536,49.1 L544,53.2 L552,56.8 L560,59.8 L568,62.0 L576,63.4 L584,64.0 L592,63.7 L600,62.4 L608,60.4 L616,57.6 L624,54.1 L632,50.1 L640,45.7 L648,41.2 L656,36.5 L664,32.0 L672,27.8 L680,24.1 L688,20.9 L696,18.5 L704,16.8 L712,16.1 L720,16.2 L728,17.2 L736,19.0 L744,21.7 L752,25.0 L760,28.8 L768,33.1 L776,37.7 L784,42.3 L792,46.9 L800,51.2 L808,55.0 L816,58.3 L824,61.0 L832,62.8 L840,63.8 L848,63.9 L856,63.2 L864,61.5 L872,59.1 L880,55.9 L888,52.2 L896,48.0 L904,43.5 L912,38.8 L920,34.3 L928,29.9 L936,25.9 L944,22.4 L952,19.6 L960,17.6 L968,16.3 L976,16.0 L984,16.6 L992,18.0 L1000,20.2 L1008,23.2 L1016,26.8 L1024,30.9 L1032,35.4 L1040,40.0 L1048,44.6 L1056,49.1 L1064,53.2 L1072,56.8 L1080,59.8 L1088,62.0 L1096,63.4 L1104,64.0 L1112,63.7 L1120,62.4 L1128,60.4 L1136,57.6 L1144,54.1 L1152,50.1 L1160,45.7 L1168,41.2 L1176,36.5 L1184,32.0 L1192,27.8 L1200,24.1" stroke="var(--leaf)" stroke-width="4" fill="none"/><path d="M0,40.0 L8,35.4 L16,30.9 L24,26.8 L32,23.2 L40,20.2 L48,18.0 L56,16.6 L64,16.0 L72,16.3 L80,17.6 L88,19.6 L96,22.4 L104,25.9 L112,29.9 L120,34.3 L128,38.8 L136,43.5 L144,48.0 L152,52.2 L160,55.9 L168,59.1 L176,61.5 L184,63.2 L192,63.9 L200,63.8 L208,62.8 L216,61.0 L224,58.3 L232,55.0 L240,51.2 L248,46.9 L256,42.3 L264,37.7 L272,33.1 L280,28.8 L288,25.0 L296,21.7 L304,19.0 L312,17.2 L320,16.2 L328,16.1 L336,16.8 L344,18.5 L352,20.9 L360,24.1 L368,27.8 L376,32.0 L384,36.5 L392,41.2 L400,45.7 L408,50.1 L416,54.1 L424,57.6 L432,60.4 L440,62.4 L448,63.7 L456,64.0 L464,63.4 L472,62.0 L480,59.8 L488,56.8 L496,53.2 L504,49.1 L512,44.6 L520,40.0 L528,35.4 L536,30.9 L544,26.8 L552,23.2 L560,20.2 L568,18.0 L576,16.6 L584,16.0 L592,16.3 L600,17.6 L608,19.6 L616,22.4 L624,25.9 L632,29.9 L640,34.3 L648,38.8 L656,43.5 L664,48.0 L672,52.2 L680,55.9 L688,59.1 L696,61.5 L704,63.2 L712,63.9 L720,63.8 L728,62.8 L736,61.0 L744,58.3 L752,55.0 L760,51.2 L768,46.9 L776,42.3 L784,37.7 L792,33.1 L800,28.8 L808,25.0 L816,21.7 L824,19.0 L832,17.2 L840,16.2 L848,16.1 L856,16.8 L864,18.5 L872,20.9 L880,24.1 L888,27.8 L896,32.0 L904,36.5 L912,41.2 L920,45.7 L928,50.1 L936,54.1 L944,57.6 L952,60.4 L960,62.4 L968,63.7 L976,64.0 L984,63.4 L992,62.0 L1000,59.8 L1008,56.8 L1016,53.2 L1024,49.1 L1032,44.6 L1040,40.0 L1048,35.4 L1056,30.9 L1064,26.8 L1072,23.2 L1080,20.2 L1088,18.0 L1096,16.6 L1104,16.0 L1112,16.3 L1120,17.6 L1128,19.6 L1136,22.4 L1144,25.9 L1152,29.9 L1160,34.3 L1168,38.8 L1176,43.5 L1184,48.0 L1192,52.2 L1200,55.9" stroke="var(--leaf)" stroke-width="4" fill="none" opacity=".8"/></svg>
+  <div class="in">
+    <div>
+      <span class="eyebrow">Afribiolink Academy</span>
+      <h1 id="hero-h">Amplicon Primer <em>Designer</em></h1>
+      <p class="lead">A free tool for designing PCR, qPCR and sequencing primers in the browser. Load one template, or many sequences of the same gene, and the tool returns five primer pairs ranked by score, each with Tm, annealing temperature, GC content and length.</p>
+      <div class="ctas">
+        <a class="btn leaf" href="primer-designer.html">Open the Primer Designer
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn ghost" href="user-guide.html">Read the user guide</a>
+      </div>
+      <div class="meta"><span>Free, no account needed</span><span>Calculations run in your browser</span><span>Works on phones and computers</span></div>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="chrome"><i></i><i></i><i></i><span>Amplicon Primer Designer · Universal primers</span></div>
+      <img src="assets/screens/universal-results.png" alt="" width="1600" height="865">
+    </div>
+  </div>
+</section>
+
+<div class="in facts">
+  <div class="grid">
+    <div><b>5</b><span>ranked primer pairs per design</span></div>
+    <div><b>2 modes</b><span>single template or universal primers</span></div>
+    <div><b>12</b><span>file formats, plus NCBI accession lookup</span></div>
+    <div><b>500</b><span>sequences per universal design</span></div>
+  </div>
+</div>
+
+<main>
+  <section class="s in" id="modes" aria-labelledby="modes-h">
+    <div class="sh">
+      <h2 id="modes-h">Design modes</h2>
+      <p>The tool has two modes. Both use the same Tm and scoring calculations and report the same values for each primer.</p>
+    </div>
+    <div class="modes">
+      <article class="mode">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/><path d="M5 8h6M13 16h6"/></svg></span>
+        <h3>Single template</h3>
+        <p>For a gene, transcript or other single sequence. The tool checks every possible primer on both strands and scores each one on Tm, GC clamp, secondary structure, dimers and repeated matches in the template.</p>
+        <ul class="ticks">
+          <li>Look up a GenBank accession or a gene symbol with organism</li>
+          <li>Paste a sequence, or upload FASTA, GenBank, EMBL, SnapGene or Sanger trace files</li>
+          <li>Presets for PCR, qPCR, sequencing and long amplicons</li>
+          <li>Restrict primers around a target region or the annotated CDS</li>
+        </ul>
+        <div class="fmts"><span>.fasta</span><span>.gb</span><span>.embl</span><span>.dna</span><span>.ab1</span><span>.txt</span><span>.csv</span><span>.gz</span></div>
+      </article>
+      <article class="mode uni">
+        <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="7" y="3" width="4" height="18" rx="1.5" stroke-width="1.6"/></svg></span>
+        <h3>Universal primers</h3>
+        <p>For one assay that works across strains of a pathogen, or for one gene across species. The tool aligns the sequences, finds conserved regions and designs degenerate primers that match as many sequences as possible.</p>
+        <ul class="ticks">
+          <li>Aligned or unaligned input; reverse-complemented entries are flipped</li>
+          <li>IUPAC degenerate bases with a limit you set, and a fixed 3′ end</li>
+          <li>Coverage for each primer: perfect match, tolerated mismatch or missed</li>
+          <li>A binding-site view showing which sequences each primer misses</li>
+        </ul>
+        <div class="fmts"><span>.fasta</span><span>.aln</span><span>.sto</span><span>.phy</span><span>.nex</span><span>.gb</span><span>accession lists</span></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="mixband">
+  <section class="s in" id="how" aria-labelledby="how-h">
+    <div class="sh">
+      <h2 id="how-h">How to use it</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="n">STEP 1</span><h3>Load your sequence</h3><p>Enter an accession, paste a sequence or upload a file. In universal mode, load two or more sequences; unaligned sequences are aligned automatically.</p></div>
+      <div class="step"><span class="n">STEP 2</span><h3>Set the conditions</h3><p>Choose an application preset or set product size, primer length, Tm and GC limits. Adjust salt, Mg²⁺ and primer concentration to match your PCR mix.</p></div>
+      <div class="step"><span class="n">STEP 3</span><h3>Review and copy</h3><p>Compare the five ranked pairs on the map, gel preview and detail cards. Copy a single pair, the full table or the primers in FASTA format.</p></div>
+    </div>
+  </section>
+  </div>
+
+  <section class="s in" aria-labelledby="out-h">
+    <div class="outputs">
+      <div style="display:grid;gap:22px">
+        <div class="sh" style="margin:0">
+          <h2 id="out-h">Results for each primer pair</h2>
+          <p>Each pair is reported with the following values.</p>
+        </div>
+        <div class="mlist">
+          <div><b>Melting temperature (Tm)</b><span>Nearest-neighbour model with Na⁺, Mg²⁺ and dNTP correction</span></div>
+          <div><b>Annealing temperature (Ta)</b><span>Suggested Ta for the pair and its product</span></div>
+          <div><b>GC content and length</b><span>Per primer, plus product size and product GC</span></div>
+          <div><b>Secondary structure</b><span>Hairpin, self-dimer and cross-dimer ΔG in kcal/mol</span></div>
+          <div><b>Score and rating</b><span>0–100 score, Excellent to Poor, and 1–5 stars</span></div>
+          <div><b>Coverage</b><span>In universal mode, the share of your sequences each primer amplifies</span></div>
+        </div>
+      </div>
+      <figure>
+        <img class="plain" src="assets/screens/primer-card.png" alt="A ranked primer pair card showing forward and reverse primer sequences with length, Tm, GC, degeneracy, coverage, annealing temperature and product size" width="1600" height="611" loading="lazy">
+        <figcaption>A primer pair from universal mode. Degenerate bases are highlighted, and coverage is split by match type.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s in" aria-labelledby="gal-h">
+    <div class="sh">
+      <h2 id="gal-h">Screenshots</h2>
+      <p>Selecting a pair highlights it in the ranking list, amplicon map, gel and sequence view.</p>
+    </div>
+    <div class="gallery">
+      <figure>
+        <img class="plain" src="assets/screens/single-results.png" alt="Single template results with a ranking list, amplicon map and simulated agarose gel" width="1600" height="1216" loading="lazy">
+        <figcaption>Single template results: ranking, amplicon map and expected bands next to a 100 bp ladder.</figcaption>
+      </figure>
+      <figure>
+        <img class="plain" src="assets/screens/binding-sites.png" alt="Binding-site viewer grouping sequences by their pattern at the forward and reverse primer sites" width="1600" height="758" loading="lazy">
+        <figcaption>Universal binding sites. Sequences with the same pattern are grouped, and mismatches are shown in red.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s in" aria-labelledby="who-h">
+    <div class="sh">
+      <h2 id="who-h">Uses</h2>
+    </div>
+    <div class="who">
+      <div><b>Teaching</b><span>Warnings explain why a primer scored lower, which makes the tool suitable for teaching primer design.</span></div>
+      <div><b>Research</b><span>Design primers for a gene directly from its GenBank record.</span></div>
+      <div><b>Surveillance and diagnostics</b><span>Design assays across circulating strains and see which isolates a primer will not amplify.</span></div>
+    </div>
+  </section>
+
+  <section class="in contact" id="contact" aria-labelledby="contact-h">
+    <div class="card">
+      <span class="orbit" style="width:620px;height:260px;right:-200px;bottom:-150px;transform:rotate(-8deg);opacity:.45"></span>
+      <div style="position:relative;z-index:1">
+        <span class="lockup"><img src="assets/afribiolink-scientific-logo.png" alt="Afribiolink Scientific" width="170" height="142"></span>
+        <h2 id="contact-h">Contact</h2>
+        <p>The Amplicon Primer Designer is developed by Afribiolink Academy, part of Afribiolink Scientific. Contact us for help with the tool, for training, or to report a problem.</p>
+        <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+          <a class="btn leaf" href="primer-designer.html">Open the tool</a>
+          <a class="btn ghost" href="user-guide.html">User guide</a>
+        </div>
+      </div>
+      <div class="cl">
+        <div class="ci"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <div><small>Email</small><b><a href="mailto:contact@afribiolinks.com">contact@afribiolinks.com</a></b></div>
+          <button type="button" data-copy="contact@afribiolinks.com">Copy</button></div>
+        <div class="ci"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span>
+          <div><small>Website</small><b><a href="https://afribiolinks.com" target="_blank" rel="noopener">afribiolinks.com</a></b></div><span></span></div>
+        <div class="ci"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span>
+          <div><small>Organisation</small><b>Afribiolink Scientific</b></div><span></span></div>
+        <div class="ci"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span>
+          <div><small>Programme</small><b>Afribiolink Academy</b></div><span></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="in">
+    <div class="fb"><span class="lockup"><img src="assets/afribiolink-scientific-logo.png" alt="Afribiolink Scientific" width="150" height="126"></span><div><b>Afribiolink Academy</b><small>A programme of Afribiolink Scientific</small></div></div>
+    <nav aria-label="Footer">
+      <a href="primer-designer.html">Primer Designer</a>
+      <a href="user-guide.html">User guide</a>
+      <a href="mailto:contact@afribiolinks.com">contact@afribiolinks.com</a>
+      <a href="https://afribiolinks.com" target="_blank" rel="noopener">afribiolinks.com</a>
+    </nav>
+    <p class="copy">© <span id="yr">2026</span> Afribiolink Scientific. Primer designs are computational predictions. Confirm specificity with NCBI Primer-BLAST and optimise conditions in the lab before use.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById("yr").textContent=new Date().getFullYear();
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+  const v=b.dataset.copy;
+  const fb=()=>{const r=document.createRange();const el=b.parentElement.querySelector("b");r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Press Ctrl+C or ⌘C to copy")};
+  try{navigator.clipboard.writeText(v).then(()=>toast("Email address copied"),fb)}catch(e){fb()}
+}));
+</script>
+</body>
+</html>

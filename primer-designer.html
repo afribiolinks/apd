@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amplicon Primer Designer</title>
+<meta name="description" content="Design ranked PCR, qPCR and universal primers in your browser. An Afribiolink Academy tool by Afribiolink Scientific.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: navy brand band with steps, then input + conditions; results: ranking list beside map/gel, sequence viewer, detail cards */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --ink:#0c1633; --muted:#5a6585; --line:#dce2ee; --soft:#edf1f9;
+  --navy:#002064; --navy-2:#0d3a8f; --accent:#002064; --accent-ink:#ffffff; --leaf:#4cb814; --leaf-ink:#002064;
+  --band:#002064; --brand:#002064; --band-ink:#ffffff; --band-muted:#b8c6e6;
+  --A:#2b8a1a; --C:#1d55c4; --G:#2a2a33; --T:#c8362c;
+  --fwd:#3fa312; --fwd-bg:#e3f4d9; --rev:#1f56c9; --rev-bg:#dde7fb;
+  --ok:#2c8a14; --good:#1f56c9; --warn:#a86a10; --bad:#b3261e;
+  --ok-bg:#e4f4dc; --good-bg:#e1e9fb; --warn-bg:#fbf0dc; --bad-bg:#fbe5e3;
+  --gel:#121729; --gelband:#f1eeff; --ladder:#a9a2d0; --gel-text:#c3bee2;
+  --shadow:0 1px 2px rgba(0,35,101,.06),0 6px 20px rgba(0,35,101,.07);
+  --display:"Manrope","IBM Plex Sans",system-ui,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#97a2c1; --line:#223052; --soft:#152243;
+  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --leaf:#5cc922; --leaf-ink:#001640;
+  --band:#00184d; --brand:#2350c0; --band-ink:#ffffff; --band-muted:#a9b9e3;
+  --A:#5fd04a; --C:#7aa4ff; --G:#e2e4ea; --T:#ff7166;
+  --fwd:#66d23a; --fwd-bg:#183318; --rev:#7fa2ff; --rev-bg:#172a55;
+  --ok:#6bd545; --good:#7fa2ff; --warn:#f0b54a; --bad:#ff7b70;
+  --ok-bg:#16301a; --good-bg:#16264d; --warn-bg:#36290f; --bad-bg:#3a1a17;
+  --gel:#060912; --gelband:#f1eeff; --ladder:#958dc0; --gel-text:#b2acd6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080e1f; --surface:#0f1830; --ink:#e5eaf6; --muted:#97a2c1; --line:#223052; --soft:#152243;
+  --navy:#0b2464; --navy-2:#1a3f99; --accent:#7f9df0; --accent-ink:#071233; --leaf:#5cc922; --leaf-ink:#001640;
+  --band:#00184d; --brand:#2350c0; --band-ink:#ffffff; --band-muted:#a9b9e3;
+  --A:#5fd04a; --C:#7aa4ff; --G:#e2e4ea; --T:#ff7166;
+  --fwd:#66d23a; --fwd-bg:#183318; --rev:#7fa2ff; --rev-bg:#172a55;
+  --ok:#6bd545; --good:#7fa2ff; --warn:#f0b54a; --bad:#ff7b70;
+  --ok-bg:#16301a; --good-bg:#16264d; --warn-bg:#36290f; --bad-bg:#3a1a17;
+  --gel:#060912; --gelband:#f1eeff; --ladder:#958dc0; --gel-text:#b2acd6;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* brand band */
+.band{background:var(--band);color:var(--band-ink);position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-120px;top:-60px;width:520px;height:260px;border:2px solid var(--leaf);border-color:var(--leaf) transparent transparent transparent;border-radius:50%;transform:rotate(-14deg);opacity:.55;pointer-events:none}
+.band .in{padding-block:22px 74px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.logo{width:78px;height:58px;flex:none;background:#ffffff;border-radius:12px;display:grid;place-items:center;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.band h1{font:800 26px/1.15 var(--display);margin:0;letter-spacing:-.015em;text-wrap:balance}
+.band p{margin:4px 0 0;color:var(--band-muted);font-size:14px;max-width:62ch}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.step{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--band-muted);padding:6px 11px 6px 6px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);transition:background .25s,color .25s}
+.step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11.5px var(--display);background:rgba(255,255,255,.14);color:var(--band-ink)}
+.step.on{color:var(--band-ink);background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.step.done i{background:var(--leaf);color:var(--leaf-ink)}
+
+main.in{display:grid;gap:18px;padding-block:0 48px;margin-top:-52px;position:relative;z-index:2}
+.grid-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:880px){.grid-top{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px;min-width:0;box-shadow:var(--shadow)}
+.ph{display:flex;align-items:center;gap:10px}
+.ph .ic{width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;color:var(--accent);flex:none}
+.ph h2{font:700 16px var(--display);margin:0;letter-spacing:-.005em}
+.ph small{display:block;color:var(--muted);font:400 12.5px var(--sans)}
+
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);padding:4px;border-radius:10px}
+.tabs .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);background:var(--surface);border-radius:7px;box-shadow:0 1px 3px rgba(0,35,101,.14);transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.tabs button{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);font:600 13px var(--sans);padding:9px 6px;border-radius:7px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;transition:color .2s}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs svg{flex:none}
+.pane{display:grid;gap:12px}
+.pane.enter-r{animation:inR .32s cubic-bezier(.2,.8,.2,1)}
+.pane.enter-l{animation:inL .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.ph .ic{transition:background .25s,color .25s}
+.ph .ic.swap{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+label.f{display:grid;gap:5px;font-size:12.5px;color:var(--muted);font-weight:500;min-width:0}
+input[type=text],input[type=number],select,textarea{width:100%;min-width:0;font:14px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+textarea{font-family:var(--mono);font-size:12.5px;min-height:150px;resize:vertical}
+button:focus-visible,.drop:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 120px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--sans);padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none;transition:border-color .15s,transform .1s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 86%,#ffffff)}
+.btn.small{padding:5px 10px;font-size:12px}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.55;cursor:progress}
+.drop{border:1.5px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:26px 14px;text-align:center;color:var(--muted);cursor:pointer;display:grid;gap:6px;justify-items:center;background:var(--soft);transition:border-color .2s,background .2s,transform .2s}
+.drop:hover{border-color:var(--accent)}
+.drop.over{border-color:var(--leaf);transform:scale(1.01)}
+.drop strong{color:var(--ink);font-weight:600;font-size:14px}
+.drop .fmts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:4px}
+.drop .fmts span{font:500 11px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.btn.clr{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.btn.clr:hover{border-color:var(--bad);background:var(--bad-bg)}
+.btn.clr[disabled]{opacity:.45;cursor:not-allowed}
+.loadedfile{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);animation:fade .25s ease}
+.loadedfile svg{flex:none;color:var(--leaf)}
+.loadedfile div{min-width:0;flex:1;overflow-wrap:anywhere;font-weight:600}
+.loadedfile small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.msg{font-size:13px;padding:10px 12px;border-radius:9px;margin:0}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.msg.info{background:var(--good-bg);color:var(--ink)}
+.msg a{color:inherit;font-weight:600}
+.examples{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.examples button{font:500 12px var(--mono);border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:99px;padding:3px 10px;cursor:pointer}
+.examples button:hover{border-color:var(--accent)}
+
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:480px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.presets button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;cursor:pointer;color:var(--ink);text-align:center;display:grid;gap:1px;transition:border-color .15s,background .15s}
+.presets button b{font:700 13px var(--display)}
+.presets button span{font-size:11px;color:var(--muted)}
+.presets button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.trio{display:grid;grid-template-columns:96px repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.trio span{font-size:12.5px;color:var(--muted);font-weight:500}
+.trio.head span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.trio.head span:first-child{text-align:left}
+.trio input{text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums;padding:7px 4px}
+details.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);list-style:none;display:flex;align-items:center;gap:6px}
+details.adv summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details.adv[open] summary::before{transform:rotate(45deg)}
+details.adv[open] summary{margin-bottom:12px}
+
+/* template bar */
+.tpl{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--leaf);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);animation:fade .3s ease}
+.tpl .name{font:700 15px var(--display);min-width:0;overflow-wrap:anywhere;flex:1 1 260px}
+.tpl .name small{display:block;font:400 12.5px var(--sans);color:var(--muted)}
+.kv{display:grid}
+.kv b{font:600 16px var(--mono);font-variant-numeric:tabular-nums}
+.kv span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* empty state */
+.empty{background:var(--surface);border:1px dashed color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;padding:34px 20px;display:grid;justify-items:center;text-align:center;gap:10px}
+.empty svg{width:min(420px,100%);height:auto}
+.empty h2{font:800 19px var(--display);margin:0}
+.empty p{margin:0;color:var(--muted);max-width:56ch}
+.empty .row{justify-content:center}
+.empty .row>*{flex:0 0 auto}
+@media (prefers-reduced-motion:no-preference){.empty .arrowF{animation:slideF 2.4s ease-in-out infinite alternate}.empty .arrowR{animation:slideR 2.4s ease-in-out infinite alternate}}
+@keyframes slideF{from{transform:translateX(-14px)}to{transform:translateX(0)}}
+@keyframes slideR{from{transform:translateX(14px)}to{transform:translateX(0)}}
+
+/* results */
+.res-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.res-head h2{margin:0;font:800 21px var(--display);letter-spacing:-.01em}
+.res-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.res-head .row{flex:0 1 auto}
+.res-head .row>*{flex:0 0 auto}
+.overview{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.overview{grid-template-columns:minmax(0,1fr)}}
+.ranklist{display:grid;gap:6px;padding:10px}
+.ri{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:transparent;text-align:left;color:var(--ink);font:inherit;width:100%;transition:background .15s,border-color .15s}
+.ri:hover{background:var(--soft)}
+.ri.sel{background:var(--soft);border-color:var(--accent)}
+.ri .rn{font:800 15px var(--display);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.ri.sel .rn{background:var(--accent);color:var(--accent-ink)}
+.ri .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.ri .bar i{display:block;height:100%;border-radius:99px;transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ri .meta{grid-column:2/4;font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.ri .meta b{font:500 11.5px var(--mono);color:var(--ink)}
+.ri .scv{font:700 15px var(--mono);font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;display:grid;gap:8px;align-content:start;box-shadow:var(--shadow)}
+.fig h3{margin:0;font:700 13.5px var(--display);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.fig>*,.sites,.site{min-width:0}
+.fig h3 span{font:400 12px var(--sans);color:var(--muted)}
+.fig svg{width:100%;height:auto;display:block}
+.svgx{overflow-x:auto}
+.mrow{cursor:pointer}
+.mrow .trk{transition:stroke .15s}
+.mrow:hover .trk{stroke:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.mrow.sel .trk{stroke:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.mrow.sel text{font-weight:700}
+.lane{cursor:pointer}
+.lane .gb{transition:opacity .2s}
+.lane.sel .well{fill:var(--leaf);opacity:1}
+.gelsvg .lane:not(.sel) .gb{opacity:.6}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+.viewer{display:grid;gap:10px}
+.sv{font:500 13px/1.85 var(--mono);overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sl{display:flex;gap:14px;white-space:pre}
+.sn{color:var(--muted);min-width:5ch;text-align:right;font-size:11.5px;user-select:none}
+.so{opacity:.42}
+.sf{background:var(--fwd-bg);box-shadow:inset 0 -2px 0 var(--fwd)}
+.sr{background:var(--rev-bg);box-shadow:inset 0 -2px 0 var(--rev)}
+
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:112px minmax(0,1fr);overflow:hidden;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s;scroll-margin-top:16px}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.rank{display:grid;align-content:start;justify-items:center;gap:7px;padding:16px 8px;border-right:1px solid var(--line);background:var(--soft);cursor:pointer}
+.rank .lbl{font:800 12px var(--display);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ring{width:66px;height:66px;position:relative}
+.ring svg{width:66px;height:66px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bgc{stroke:var(--line)}
+.ring .fgc{stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 19px var(--mono);font-variant-numeric:tabular-nums}
+.pill{font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px}
+.g-ex{background:var(--ok-bg);color:var(--ok)} .g-go{background:var(--good-bg);color:var(--good)}
+.g-fa{background:var(--warn-bg);color:var(--warn)} .g-po{background:var(--bad-bg);color:var(--bad)}
+.stars{font-size:12.5px;letter-spacing:1px;color:var(--warn)}
+.body{padding:14px 16px;display:grid;gap:12px;min-width:0}
+.prim{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.prim .lab{font:700 11.5px var(--display);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.prim .lab::before{content:"";width:9px;height:9px;border-radius:2px}
+.prim.f .lab{color:var(--fwd)} .prim.f .lab::before{background:var(--fwd)}
+.prim.r .lab{color:var(--rev)} .prim.r .lab::before{background:var(--rev)}
+.seq{font:500 15.5px var(--mono);letter-spacing:.07em;overflow-wrap:anywhere;min-width:0}
+.seq .p5,.seq .p3{color:var(--muted);font-size:11px;letter-spacing:0}
+.bA{color:var(--A)}.bC{color:var(--C)}.bG{color:var(--G)}.bT{color:var(--T)}
+.metrics{grid-column:2/4;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.metrics div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 9px;display:grid}
+.metrics span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.metrics b{font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+.pairbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.pairbar div{background:var(--soft);border-radius:8px;padding:6px 10px;display:grid}
+.pairbar span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pairbar b{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.pairbar .key{background:var(--accent);color:var(--accent-ink)}
+.pairbar .key span{color:inherit;opacity:.8}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--warn-bg);color:var(--warn);font-weight:500}
+.chip.okc{background:var(--ok-bg);color:var(--ok)}
+@media (max-width:600px){
+  .card{grid-template-columns:minmax(0,1fr)}
+  .rank{grid-auto-flow:column;justify-content:start;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:10px 14px;gap:12px}
+  .ring,.ring svg{width:54px;height:54px}
+  .prim{grid-template-columns:minmax(0,1fr) auto}
+  .prim .lab{grid-column:1/3}
+  .metrics{grid-column:1/3}
+  .trio{grid-template-columns:78px repeat(3,minmax(0,1fr))}
+  .steps{margin-left:0}
+}
+/* mode switch */
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.modebar button{border:0;background:transparent;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer;color:var(--ink);font:inherit;transition:background .25s,color .25s;min-width:0}
+.modebar button:hover{background:var(--soft)}
+.modebar .mi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent);flex:none;transition:background .25s,color .25s}
+.modebar b{display:block;font:700 15px var(--display)}
+.modebar small{display:block;color:var(--muted);font-size:12.5px;transition:color .25s}
+.modebar button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.modebar button[aria-selected="true"] .mi{background:var(--leaf);color:var(--leaf-ink)}
+.modebar button[aria-selected="true"] small{color:inherit;opacity:.85}
+@media (max-width:600px){.modebar{grid-template-columns:1fr}}
+.tabsroot{display:grid;gap:14px}
+.subp{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--soft)}
+.subp h3{margin:0;font:700 13.5px var(--display);display:flex;align-items:center;gap:8px}
+.subp h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--leaf)}
+.subp .row>*{flex:1 1 130px}
+.pbar{width:min(360px,100%);height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+/* universal results */
+.bdeg{color:var(--accent-ink);background:var(--accent);border-radius:3px;padding:0 1px;font-weight:600}
+.covwrap{display:grid;gap:6px}
+.covt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.covt b{font:700 14px var(--display)}
+.covt span{font-size:12px;color:var(--muted)}
+.cov{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.cov i{display:block;width:0;height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.sites{display:grid;gap:16px}
+.site h4{margin:0 0 8px;font:700 13.5px var(--display);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.site h4 small{font:400 12px var(--sans);color:var(--muted)}
+.site .dot{width:10px;height:10px;border-radius:2px;display:inline-block;align-self:center}
+.site .dot.f{background:var(--fwd)}.site .dot.r{background:var(--rev)}
+.gscroll{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:3px}
+.grow{display:grid;grid-template-columns:48px max-content minmax(140px,1fr);gap:12px;align-items:center;font:500 13.5px var(--mono)}
+.grow .gp{white-space:pre;letter-spacing:.14em}
+.grow.hdr{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:3px}
+.grow.hdr .gp{font-weight:600}
+.grow .gn{font:600 11.5px var(--mono);text-align:center;border-radius:6px;padding:2px 0;font-variant-numeric:tabular-nums}
+.st-perf{background:var(--ok-bg);color:var(--ok)}.st-tol{background:var(--good-bg);color:var(--good)}.st-miss{background:var(--bad-bg);color:var(--bad)}.st-nd{background:var(--soft);color:var(--muted)}
+.grow .gnames{font:400 12px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .mm{color:var(--bad);font-weight:700}
+.grow .ins{text-decoration:underline wavy var(--bad);text-underline-offset:3px}
+.grow .c3{box-shadow:inset 0 -2px 0 var(--leaf)}
+.band .in.topbar{padding-block:14px 0;display:flex;gap:6px 20px;align-items:center;flex-wrap:wrap;font-size:13px}
+.topbar a{color:var(--band-muted);text-decoration:none;font-weight:500}
+.topbar a:hover{color:var(--band-ink)}
+.topbar .brand{color:var(--band-ink);font:700 13px var(--display);letter-spacing:.02em;margin-right:auto}
+.site-foot .lockup{background:#ffffff;border-radius:12px;padding:8px 12px;display:inline-flex;border:1px solid var(--line)}
+.site-foot .lockup img{width:120px;height:auto}
+.site-foot{border-top:1px solid var(--line);background:var(--surface)}
+.site-foot .in{padding-block:22px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:13px;color:var(--muted)}
+.site-foot b{color:var(--ink);font:700 14px var(--display)}
+.site-foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.site-foot a:hover{text-decoration:underline}
+
+/* ---------- brand blend: navy and green as in the logo ---------- */
+.band{background:
+  linear-gradient(90deg,var(--navy) 0%,var(--navy) 45%,var(--leaf) 100%) top/100% 5px no-repeat,
+  radial-gradient(ellipse 55% 110% at 100% 100%,color-mix(in srgb,var(--leaf) 30%,transparent),transparent 70%),
+  radial-gradient(ellipse 35% 70% at 0% 0%,color-mix(in srgb,var(--leaf) 12%,transparent),transparent 70%),
+  var(--band)}
+.band .helix{position:absolute;right:0;bottom:46px;width:62%;height:70px;opacity:.42;pointer-events:none}
+.panel{border-top:4px solid var(--navy)}
+.panel[aria-labelledby="cond-h"]{border-top-color:var(--leaf)}
+.panel.notes{border-top:4px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,var(--navy),var(--leaf)) border-box}
+.ph .ic{background:var(--navy);color:#ffffff}
+.panel[aria-labelledby="cond-h"] .ph .ic{background:var(--leaf);color:var(--leaf-ink)}
+.tabs .ind{box-shadow:0 1px 3px rgba(0,32,100,.14),inset 0 -3px 0 var(--leaf)}
+.presets button[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy),inset 0 -4px 0 var(--leaf)}
+#runBtn{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink);font-size:14px;padding-block:11px}
+#runBtn:hover{background:color-mix(in srgb,var(--leaf) 86%,#ffffff)}
+.subp h3::before{background:linear-gradient(90deg,var(--navy) 50%,var(--leaf) 50%);width:14px}
+.tpl{border-left:0;border-top:0;position:relative;overflow:hidden}
+.tpl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--navy),var(--leaf))}
+.res-head h2::after{content:"";display:block;width:64px;height:5px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--navy) 0 58%,var(--leaf) 58% 100%)}
+.ri.sel{border-color:var(--leaf);box-shadow:inset 4px 0 0 var(--leaf)}
+.rank{background:linear-gradient(180deg,color-mix(in srgb,var(--navy) 8%,var(--surface)),color-mix(in srgb,var(--leaf) 12%,var(--surface)))}
+.card.sel{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf),var(--shadow)}
+.pairbar .key:nth-child(2){background:var(--leaf);color:var(--leaf-ink)}
+.empty{border-color:color-mix(in srgb,var(--leaf) 45%,var(--line))}
+.site-foot{border-top:0;position:relative}
+.site-foot::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--navy) 0%,var(--navy) 45%,var(--leaf) 100%)}
+.modebar button[aria-selected="true"]{background:var(--brand);color:#ffffff}
+.panel{border-top-color:var(--brand)}
+.ph .ic{background:var(--brand)}
+.notes{font-size:12.5px;color:var(--muted)}
+.notes p{margin:0;max-width:85ch}
+.notes a{color:var(--accent);font-weight:600}
+.busy{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.loading{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;display:grid;justify-items:center;gap:10px;box-shadow:var(--shadow)}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#ffffff;padding:9px 16px;border-radius:10px;font-size:13px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fade .2s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<header class="band">
+  <svg class="helix" viewBox="0 0 1200 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M10 45.7V34.3M28 55.0V25.0M46 61.5V18.5M64 64.0V16.0M82 62.0V18.0M100 55.9V24.1M118 46.9V33.1M154 26.8V53.2M172 19.6V60.4M190 16.2V63.8M208 17.2V62.8M226 22.4V57.6M244 30.9V49.1M280 51.2V28.8M298 59.1V20.9M316 63.4V16.6M334 63.4V16.6M352 59.1V20.9M370 51.2V28.8M406 30.9V49.1M424 22.4V57.6M442 17.2V62.8M460 16.2V63.8M478 19.6V60.4M496 26.8V53.2M532 46.9V33.1M550 55.9V24.1M568 62.0V18.0M586 64.0V16.0M604 61.5V18.5M622 55.0V25.0M640 45.7V34.3M658 35.4V44.6M676 25.9V54.1M694 19.0V61.0M712 16.1V63.9M730 17.6V62.4M748 23.2V56.8M766 32.0V48.0M802 52.2V27.8M820 59.8V20.2M838 63.7V16.3M856 63.2V16.8M874 58.3V21.7M892 50.1V29.9M928 29.9V50.1M946 21.7V58.3M964 16.8V63.2M982 16.3V63.7M1000 20.2V59.8M1018 27.8V52.2M1054 48.0V32.0M1072 56.8V23.2M1090 62.4V17.6M1108 63.9V16.1M1126 61.0V19.0M1144 54.1V25.9M1162 44.6V35.4M1180 34.3V45.7M1198 25.0V55.0" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none"/><path d="M0,40.0 L8,44.6 L16,49.1 L24,53.2 L32,56.8 L40,59.8 L48,62.0 L56,63.4 L64,64.0 L72,63.7 L80,62.4 L88,60.4 L96,57.6 L104,54.1 L112,50.1 L120,45.7 L128,41.2 L136,36.5 L144,32.0 L152,27.8 L160,24.1 L168,20.9 L176,18.5 L184,16.8 L192,16.1 L200,16.2 L208,17.2 L216,19.0 L224,21.7 L232,25.0 L240,28.8 L248,33.1 L256,37.7 L264,42.3 L272,46.9 L280,51.2 L288,55.0 L296,58.3 L304,61.0 L312,62.8 L320,63.8 L328,63.9 L336,63.2 L344,61.5 L352,59.1 L360,55.9 L368,52.2 L376,48.0 L384,43.5 L392,38.8 L400,34.3 L408,29.9 L416,25.9 L424,22.4 L432,19.6 L440,17.6 L448,16.3 L456,16.0 L464,16.6 L472,18.0 L480,20.2 L488,23.2 L496,26.8 L504,30.9 L512,35.4 L520,40.0 L528,44.6 L536,49.1 L544,53.2 L552,56.8 L560,59.8 L568,62.0 L576,63.4 L584,64.0 L592,63.7 L600,62.4 L608,60.4 L616,57.6 L624,54.1 L632,50.1 L640,45.7 L648,41.2 L656,36.5 L664,32.0 L672,27.8 L680,24.1 L688,20.9 L696,18.5 L704,16.8 L712,16.1 L720,16.2 L728,17.2 L736,19.0 L744,21.7 L752,25.0 L760,28.8 L768,33.1 L776,37.7 L784,42.3 L792,46.9 L800,51.2 L808,55.0 L816,58.3 L824,61.0 L832,62.8 L840,63.8 L848,63.9 L856,63.2 L864,61.5 L872,59.1 L880,55.9 L888,52.2 L896,48.0 L904,43.5 L912,38.8 L920,34.3 L928,29.9 L936,25.9 L944,22.4 L952,19.6 L960,17.6 L968,16.3 L976,16.0 L984,16.6 L992,18.0 L1000,20.2 L1008,23.2 L1016,26.8 L1024,30.9 L1032,35.4 L1040,40.0 L1048,44.6 L1056,49.1 L1064,53.2 L1072,56.8 L1080,59.8 L1088,62.0 L1096,63.4 L1104,64.0 L1112,63.7 L1120,62.4 L1128,60.4 L1136,57.6 L1144,54.1 L1152,50.1 L1160,45.7 L1168,41.2 L1176,36.5 L1184,32.0 L1192,27.8 L1200,24.1" stroke="var(--leaf)" stroke-width="4" fill="none"/><path d="M0,40.0 L8,35.4 L16,30.9 L24,26.8 L32,23.2 L40,20.2 L48,18.0 L56,16.6 L64,16.0 L72,16.3 L80,17.6 L88,19.6 L96,22.4 L104,25.9 L112,29.9 L120,34.3 L128,38.8 L136,43.5 L144,48.0 L152,52.2 L160,55.9 L168,59.1 L176,61.5 L184,63.2 L192,63.9 L200,63.8 L208,62.8 L216,61.0 L224,58.3 L232,55.0 L240,51.2 L248,46.9 L256,42.3 L264,37.7 L272,33.1 L280,28.8 L288,25.0 L296,21.7 L304,19.0 L312,17.2 L320,16.2 L328,16.1 L336,16.8 L344,18.5 L352,20.9 L360,24.1 L368,27.8 L376,32.0 L384,36.5 L392,41.2 L400,45.7 L408,50.1 L416,54.1 L424,57.6 L432,60.4 L440,62.4 L448,63.7 L456,64.0 L464,63.4 L472,62.0 L480,59.8 L488,56.8 L496,53.2 L504,49.1 L512,44.6 L520,40.0 L528,35.4 L536,30.9 L544,26.8 L552,23.2 L560,20.2 L568,18.0 L576,16.6 L584,16.0 L592,16.3 L600,17.6 L608,19.6 L616,22.4 L624,25.9 L632,29.9 L640,34.3 L648,38.8 L656,43.5 L664,48.0 L672,52.2 L680,55.9 L688,59.1 L696,61.5 L704,63.2 L712,63.9 L720,63.8 L728,62.8 L736,61.0 L744,58.3 L752,55.0 L760,51.2 L768,46.9 L776,42.3 L784,37.7 L792,33.1 L800,28.8 L808,25.0 L816,21.7 L824,19.0 L832,17.2 L840,16.2 L848,16.1 L856,16.8 L864,18.5 L872,20.9 L880,24.1 L888,27.8 L896,32.0 L904,36.5 L912,41.2 L920,45.7 L928,50.1 L936,54.1 L944,57.6 L952,60.4 L960,62.4 L968,63.7 L976,64.0 L984,63.4 L992,62.0 L1000,59.8 L1008,56.8 L1016,53.2 L1024,49.1 L1032,44.6 L1040,40.0 L1048,35.4 L1056,30.9 L1064,26.8 L1072,23.2 L1080,20.2 L1088,18.0 L1096,16.6 L1104,16.0 L1112,16.3 L1120,17.6 L1128,19.6 L1136,22.4 L1144,25.9 L1152,29.9 L1160,34.3 L1168,38.8 L1176,43.5 L1184,48.0 L1192,52.2 L1200,55.9" stroke="var(--leaf)" stroke-width="4" fill="none" opacity=".8"/></svg>
+  <nav class="in topbar" aria-label="Site"><a class="brand" href="index.html">Afribiolink Academy</a><a href="index.html">Home</a><a href="user-guide.html">User guide</a><a href="index.html#contact">Contact</a></nav>
+  <div class="in">
+    <div class="logo"><img src="data:image/jpeg;base64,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" alt="AfriBioLink logo"></div>
+    <div style="min-width:0;flex:1 1 300px">
+      <h1>Amplicon Primer Designer</h1>
+      <p>Primer design for a single template, or universal primers from the conserved regions of many sequences. Results show five ranked pairs with Tm, Ta, GC% and a score.</p>
+    </div>
+    <ol class="steps" aria-label="Progress" style="list-style:none;padding:0;margin:0">
+      <li class="step on" id="st1"><i>1</i>Load template</li>
+      <li class="step" id="st2"><i>2</i>Set conditions</li>
+      <li class="step" id="st3"><i>3</i>Review primers</li>
+    </ol>
+  </div>
+</header>
+
+<main class="in">
+  <div class="modebar" role="tablist" aria-label="Design mode">
+    <button type="button" role="tab" data-mode="single" aria-selected="true"><span class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18"/><path d="M6 8h5l2 2-2 2" opacity=".0"/><path d="M5 8h6M13 16h6"/></svg></span><span><b>Single template</b><small>Primers for one gene or sequence</small></span></button>
+    <button type="button" role="tab" data-mode="uni" aria-selected="false"><span class="mi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="7" y="3" width="4" height="18" rx="1.5" stroke-width="1.6"/></svg></span><span><b>Universal primers</b><small>Conserved regions across many aligned sequences</small></span></button>
+  </div>
+  <div class="grid-top">
+    <section class="panel" aria-labelledby="in-h">
+      <div class="ph"><span class="ic" id="inIc"></span>
+        <div><h2 id="in-h">Template sequence</h2><small id="inSub">Choose how to load your sequence</small></div></div>
+      <div id="singleIn" class="tabsroot">
+      <div class="tabs" role="tablist">
+        <span class="ind"></span>
+        <button role="tab" aria-selected="true" data-tab="acc" data-i="0"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4" stroke-linecap="round"/></svg>Accession</button>
+        <button role="tab" aria-selected="false" data-tab="paste" data-i="1"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2.5" width="10" height="12" rx="2"/><path d="M6 6.5h4M6 9.5h4" stroke-linecap="round"/></svg>Paste</button>
+        <button role="tab" aria-selected="false" data-tab="file" data-i="2"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2.5 11v2.5h11V11"/></svg>Upload</button>
+      </div>
+
+      <div data-pane="acc" class="pane">
+        <div class="row">
+          <label class="f" style="flex:2 1 200px">GenBank accession or gene symbol
+            <input type="text" id="acc" placeholder="NM_002046.7 or GAPDH" autocomplete="off" spellcheck="false"></label>
+          <label class="f" style="flex:1 1 140px">Organism (for gene symbols)
+            <input type="text" id="org" placeholder="Homo sapiens"></label>
+        </div>
+        <div class="row">
+          <label class="f">From (bp, optional)<input type="number" id="accFrom" min="1" placeholder="1"></label>
+          <label class="f">To (bp, optional)<input type="number" id="accTo" min="1" placeholder="end"></label>
+          <button class="btn primary" id="fetchBtn" style="flex:0 0 auto">Fetch from NCBI</button>
+          <button class="btn clr clrSeq" type="button" style="flex:0 0 auto" disabled>Clear sequence</button>
+        </div>
+        <div class="examples"><span class="hint">Try:</span><button type="button" data-ex="NM_002046.7">NM_002046.7</button><button type="button" data-ex="NM_000546.6">NM_000546.6</button><button type="button" data-ex="ACTB" data-org="Homo sapiens">ACTB · human</button></div>
+        <p class="hint">Fetches the GenBank record from NCBI Nucleotide, with CDS annotation. Records over 150 kb need a From/To range.</p>
+        <div id="accMsg"></div>
+      </div>
+
+      <div data-pane="paste" class="pane" hidden>
+        <label class="f">FASTA, multi-FASTA, GenBank/EMBL flat file, or raw sequence
+          <textarea id="pasteBox" spellcheck="false" placeholder=">my_gene&#10;ATGGGGAAGGTGAAGGTCGGAGTCAACGG..."></textarea></label>
+        <div class="row"><button class="btn primary" id="pasteBtn" style="flex:0 0 auto">Use this sequence</button><button class="btn clr clrSeq" type="button" style="flex:0 0 auto" disabled>Clear sequence</button><span class="hint" style="flex:1 1 200px">Numbers, spaces and line breaks are ignored. U is read as T.</span></div>
+        <div id="pasteMsg"></div>
+      </div>
+
+      <div data-pane="file" class="pane" hidden>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a sequence file">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+          <strong>Drop a sequence file here, or click to browse</strong>
+          <div class="fmts"><span>.fasta</span><span>.fa</span><span>.fna</span><span>.gb</span><span>.gbk</span><span>.embl</span><span>.dna</span><span>.ab1</span><span>.seq</span><span>.txt</span><span>.csv</span><span>.gz</span></div>
+        </div>
+        <input type="file" id="fileIn" hidden accept=".fa,.fasta,.fna,.ffn,.frn,.fas,.gb,.gbk,.genbank,.gbff,.embl,.dna,.ab1,.abi,.seq,.txt,.csv,.tsv,.gz">
+        <div class="loadedfile" id="fileLoaded" hidden></div>
+        <div class="row"><button class="btn clr clrSeq" type="button" style="flex:0 0 auto" disabled>Clear sequence</button><span class="hint" style="flex:1 1 200px">Removes the loaded file, the template and all primer results.</span></div>
+        <div id="fileMsg"></div>
+      </div>
+      </div>
+
+      <div id="uniIn" class="tabsroot" hidden>
+        <label class="f">Target name (used when copying primers)
+          <input type="text" id="uName" placeholder="e.g. 16S rRNA, Plasmodium 18S, HIV-1 pol" autocomplete="off"></label>
+        <div class="tabs" role="tablist">
+          <span class="ind"></span>
+          <button role="tab" aria-selected="true" data-tab="upaste" data-i="0"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2.5" width="10" height="12" rx="2"/><path d="M6 6.5h4M6 9.5h4" stroke-linecap="round"/></svg>Paste</button>
+          <button role="tab" aria-selected="false" data-tab="ufile" data-i="1"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2.5 11v2.5h11V11"/></svg>Upload</button>
+          <button role="tab" aria-selected="false" data-tab="uacc" data-i="2"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4" stroke-linecap="round"/></svg>Accessions</button>
+        </div>
+        <div data-pane="upaste" class="pane">
+          <label class="f">Two or more sequences: FASTA (aligned or unaligned), Clustal, Stockholm, PHYLIP or NEXUS
+            <textarea id="uPaste" spellcheck="false" style="min-height:170px" placeholder=">strain_A&#10;AGAGTTTGATCCTGGCTCAGATTGAACGCTGGCGGCAGG...&#10;>strain_B&#10;AGAGTTTGATCATGGCTCAGATTGAACGCTGGCGGCATG...&#10;>strain_C&#10;..."></textarea></label>
+          <div class="row"><button class="btn primary" id="uPasteBtn" type="button" style="flex:0 0 auto">Load and align</button><button class="btn clr uClr" type="button" style="flex:0 0 auto" disabled>Clear sequences</button><span class="hint" style="flex:1 1 200px">Unaligned sequences are aligned automatically. Reverse-complemented entries are detected and flipped.</span></div>
+          <div id="uPasteMsg"></div>
+        </div>
+        <div data-pane="ufile" class="pane" hidden>
+          <div class="drop" id="uDrop" tabindex="0" role="button" aria-label="Choose alignment or sequence files">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 16h8M8 19h5"/></svg>
+            <strong>Drop an alignment or several sequence files here</strong>
+            <span>You can select many files at once. Each file can hold one or many sequences.</span>
+            <div class="fmts"><span>.fasta</span><span>.fa</span><span>.aln</span><span>.clw</span><span>.sto</span><span>.phy</span><span>.nex</span><span>.gb</span><span>.embl</span><span>.dna</span><span>.ab1</span><span>.txt</span><span>.gz</span></div>
+          </div>
+          <input type="file" id="uFileIn" hidden multiple accept=".fa,.fasta,.fna,.ffn,.frn,.fas,.afa,.aln,.clw,.clustal,.sto,.stk,.sth,.phy,.phylip,.nex,.nxs,.nexus,.gb,.gbk,.genbank,.gbff,.embl,.dna,.ab1,.abi,.seq,.txt,.gz">
+          <div class="loadedfile" id="uFileLoaded" hidden></div>
+          <div class="row"><button class="btn clr uClr" type="button" style="flex:0 0 auto" disabled>Clear sequences</button><span class="hint" style="flex:1 1 200px">Removes the loaded sequences, the alignment and all primer results.</span></div>
+          <div id="uFileMsg"></div>
+        </div>
+        <div data-pane="uacc" class="pane" hidden>
+          <label class="f">GenBank accessions (2–200), separated by commas, spaces or new lines
+            <textarea id="uAcc" spellcheck="false" style="min-height:110px" placeholder="MN908947.3, OK091006.1, OM095411.1, ..."></textarea></label>
+          <div class="row"><button class="btn primary" id="uFetchBtn" type="button" style="flex:0 0 auto">Fetch and align</button><button class="btn clr uClr" type="button" style="flex:0 0 auto" disabled>Clear sequences</button></div>
+          <p class="hint">Downloads each record from NCBI Nucleotide and aligns them to the longest one. Use records of the same gene or region.</p>
+          <div id="uAccMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="cond-h">
+      <div class="ph"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h1M7 12h7"/><circle cx="11" cy="4" r="2"/><circle cx="5" cy="12" r="2"/></svg></span>
+        <div><h2 id="cond-h">Design conditions</h2><small>Choose a preset or set your own values</small></div></div>
+      <div class="presets" role="group" aria-label="Application">
+        <button type="button" data-p="pcr" aria-pressed="true"><b>PCR</b><span>150–1,500 bp</span></button>
+        <button type="button" data-p="qpcr" aria-pressed="false"><b>qPCR</b><span>70–200 bp</span></button>
+        <button type="button" data-p="seq" aria-pressed="false"><b>Sequencing</b><span>0.5–1.2 kb</span></button>
+        <button type="button" data-p="long" aria-pressed="false"><b>Long</b><span>1–3 kb</span></button>
+      </div>
+      <div class="trio head"><span></span><span>Min</span><span>Optimum</span><span>Max</span></div>
+      <div class="trio"><span>Product (bp)</span><input type="number" id="pMin"><input type="number" id="pOpt"><input type="number" id="pMax"></div>
+      <div class="trio"><span>Primer (nt)</span><input type="number" id="lMin"><input type="number" id="lOpt"><input type="number" id="lMax"></div>
+      <div class="trio"><span>Tm (°C)</span><input type="number" id="tMin" step="0.5"><input type="number" id="tOpt" step="0.5"><input type="number" id="tMax" step="0.5"></div>
+      <div class="trio"><span>GC (%)</span><input type="number" id="gMin"><span style="text-align:center">–</span><input type="number" id="gMax"></div>
+      <div class="row">
+        <label class="f">Target from (bp)<input type="number" id="trFrom" min="1" placeholder="optional"></label>
+        <label class="f">Target to (bp)<input type="number" id="trTo" min="1" placeholder="optional"></label>
+      </div>
+      <div id="cdsHint" class="hint" hidden></div>
+      <div class="subp" id="uniOpts" hidden>
+        <h3>Universal primer rules</h3>
+        <div class="row">
+          <label class="f">Max degeneracy
+            <select id="uDeg"><option value="1">1 (none)</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16" selected>16×</option><option value="32">32×</option><option value="64">64×</option><option value="128">128×</option></select></label>
+          <label class="f">Include variants seen in at least (%)
+            <input type="number" id="uThr" value="10" min="1" max="50" step="1"></label>
+        </div>
+        <div class="row">
+          <label class="f">Mismatches tolerated per primer
+            <select id="uMm"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label>
+          <label class="f">Conserved 3′ end (bases)
+            <select id="uC3"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        </div>
+        <p class="hint">Rarer variants are left out of the primer and count as mismatches. The 3′ end is never degenerate, and a sequence with a mismatch there counts as not amplified.</p>
+      </div>
+      <details class="adv">
+        <summary>Reaction chemistry and limits</summary>
+        <div class="row">
+          <label class="f">Na⁺/K⁺ (mM)<input type="number" id="na" step="1"></label>
+          <label class="f">Mg²⁺ (mM)<input type="number" id="mg" step="0.1"></label>
+          <label class="f">dNTP (mM)<input type="number" id="dntp" step="0.05"></label>
+          <label class="f">Primer (nM)<input type="number" id="oligo" step="10"></label>
+          <label class="f">Max ΔTm (°C)<input type="number" id="dtm" step="0.5"></label>
+        </div>
+      </details>
+      <button class="btn primary" id="runBtn" disabled title="Load a template first">Design 5 primer pairs</button>
+    </section>
+  </div>
+
+  <div class="tpl" id="tplBar" hidden></div>
+
+  <section id="results" style="display:grid;gap:16px" aria-live="polite"></section>
+
+  <section class="panel notes" aria-labelledby="m-h">
+    <div class="ph"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.5v4M8 4.8v.2"/></svg></span><h2 id="m-h">How the numbers are calculated</h2></div>
+    <p><b>Tm</b> uses SantaLucia (1998) unified nearest-neighbour parameters with a salt correction in which Mg²⁺ (minus dNTP chelation) is converted to a Na⁺ equivalent (von Ahsen 2001). Values run a few degrees above simple %GC formulas because Mg²⁺ is included.</p>
+    <p><b>Ta</b> follows Rychlik et al. (1990): 0.3 × Tm(lower primer) + 0.7 × Tm(product) − 14.9, kept between 1 and 7 °C below the lower primer Tm. Confirm with a gradient of about ±3 °C.</p>
+    <p><b>Score (0–100)</b> starts at 100 and drops with each penalty: distance from optimum Tm and length, Tm mismatch, missing or excessive 3′ GC clamp, runs and repeats, hairpins, self- and cross-dimers (ΔG at 37 °C, kcal/mol), an over-stable 3′ end, extra binding sites in the template, and distance from the optimum product size. Excellent ≥ 85, Good 70–84, Fair 55–69, Poor &lt; 55.</p>
+    <p><b>Universal primers</b> are designed on the alignment consensus. At each position, bases seen in at least the chosen share of sequences go into the primer as IUPAC degenerate codes (R, Y, S, W, K, M, B, D, H, V, N). Coverage counts a sequence as amplified when it has no more than the tolerated mismatches and none in the conserved 3′ end; deletions and insertions inside a site count as mismatches. Tm is shown as the range across all primer variants, and Ta uses the lowest. Unaligned input is aligned to a reference with semi-global affine-gap alignment, so partial sequences are handled; for whole genomes or very long sequences, upload an alignment made with MAFFT, MUSCLE or Clustal Omega.</p>
+    <p><b>Specificity</b> is checked only against the loaded template (both strands). Before ordering, check genome-wide specificity in <a href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener">NCBI Primer-BLAST</a>.</p>
+  </section>
+</main>
+<footer class="site-foot"><div class="in"><span class="lockup"><img src="assets/afribiolink-scientific-logo.png" alt="Afribiolink Scientific" width="120" height="100"></span><b>Afribiolink Academy</b><span>Afribiolink Scientific</span><a href="mailto:contact@afribiolinks.com">contact@afribiolinks.com</a><a href="https://afribiolinks.com" target="_blank" rel="noopener">afribiolinks.com</a><a href="user-guide.html">User guide</a></div></footer>
+
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d);
+const nf=new Intl.NumberFormat('en-US');
+
+/* ---------- thermodynamics ---------- */
+const NN={AA:[-7.9,-22.2],TT:[-7.9,-22.2],AT:[-7.2,-20.4],TA:[-7.2,-21.3],CA:[-8.5,-22.7],TG:[-8.5,-22.7],GT:[-8.4,-22.4],AC:[-8.4,-22.4],CT:[-7.8,-21.0],AG:[-7.8,-21.0],GA:[-8.2,-22.2],TC:[-8.2,-22.2],CG:[-10.6,-27.2],GC:[-9.8,-24.4],GG:[-8.0,-19.9],CC:[-8.0,-19.9]};
+const DG={};for(const k in NN)DG[k]=NN[k][0]-310.15*NN[k][1]/1000;
+const COMP={A:"T",T:"A",G:"C",C:"G"};
+const IUPACC={A:"T",T:"A",G:"C",C:"G",R:"Y",Y:"R",S:"S",W:"W",K:"M",M:"K",B:"V",V:"B",D:"H",H:"D",N:"N"};
+const revcomp=s=>{let o="";for(let i=s.length-1;i>=0;i--)o+=IUPACC[s[i]]||"N";return o};
+const naEq=P=>P.na+120*Math.sqrt(Math.max(P.mg-P.dntp,0));
+function tm(s,P){
+  let dH=0,dS=0;
+  for(let i=0;i<s.length-1;i++){const p=NN[s[i]+s[i+1]];dH+=p[0];dS+=p[1]}
+  for(const b of [s[0],s[s.length-1]]){if(b==="G"||b==="C"){dH+=0.1;dS+=-2.8}else{dH+=2.3;dS+=4.1}}
+  dS+=0.368*(s.length-1)*Math.log(naEq(P)/1000);
+  return dH*1000/(dS+1.987*Math.log(P.oligo*1e-9/4))-273.15;
+}
+function endStab(s){const e=s.slice(-5);let g=0;for(let i=0;i<4;i++)g+=DG[e[i]+e[i+1]];
+  for(const b of [e[0],e[4]])g+=(b==="G"||b==="C")?(0.1+2.8*0.31015):(2.3-4.1*0.31015);return g}
+function dimer(a,b){
+  const br=b.split("").reverse().join("");
+  let any=0,end=0;
+  for(let off=-(a.length-1);off<br.length;off++){
+    const i0=Math.max(0,-off),i1=Math.min(a.length,br.length-off);
+    let st=-1;
+    for(let i=i0;i<=i1;i++){
+      const ok=i<i1&&COMP[a[i]]===br[i+off];
+      if(ok){if(st<0)st=i}
+      else if(st>=0){
+        const en=i-1;
+        if(en-st>=1){
+          let g=1.96;for(let m=st;m<en;m++)g+=DG[a[m]+a[m+1]];
+          if(g<any)any=g;
+          if((en===a.length-1||st+off===0)&&g<end)end=g;
+        }
+        st=-1;
+      }
+    }
+  }
+  return {any,end};
+}
+const LOOP=[0,0,0,3.5,3.5,3.3,4.0,4.2,4.3,4.5];
+function hairpin(s){
+  const n=s.length;let any=0,end=0;
+  for(let i=0;i<n;i++)for(let j=n-1;j>i+4;j--){
+    if(COMP[s[i]]!==s[j])continue;
+    if(i>0&&j<n-1&&COMP[s[i-1]]===s[j+1])continue;
+    let k=0,g=0;
+    while(j-i-2*(k+1)+1>=3&&COMP[s[i+k]]===s[j-k]){if(k>0)g+=DG[s[i+k-1]+s[i+k]];k++}
+    if(k<3)continue;
+    const loop=j-i-2*k+1;g+=loop<LOOP.length?LOOP[loop]:4.6;
+    if(g<any)any=g;if(j===n-1&&g<end)end=g;
+  }
+  return {any,end};
+}
+const gcCount=s=>{let c=0;for(const ch of s)if(ch==="G"||ch==="C")c++;return c};
+function maxRun(s){let m=1,c=1;for(let i=1;i<s.length;i++){c=s[i]===s[i-1]?c+1:1;if(c>m)m=c}return m}
+function diRepeat(s){let best=1;for(let st=0;st<2;st++){let c=1;for(let i=st+2;i+1<s.length;i+=2){if(s[i]===s[i-2]&&s[i+1]===s[i-1]&&s[i]!==s[i+1]){c++;if(c>best)best=c}else c=1}}return best}
+function countSites(k,T,Trc){let c=0;for(const S of [T,Trc]){let p=S.indexOf(k);while(p>=0){c++;p=S.indexOf(k,p+1)}}return c}
+
+/* ---------- primer evaluation ---------- */
+function basic(s,P,rx){
+  if(/[^ACGT]/.test(s))return null;
+  const n=s.length,gc=gcCount(s)/n*100,t=tm(s,P);
+  if(t<P.tMin-rx*3||t>P.tMax+rx*3||gc<P.gMin-rx*10||gc>P.gMax+rx*10)return null;
+  const run=maxRun(s);if(run>=5+rx)return null;
+  let pen=Math.abs(t-P.tOpt)+Math.abs(n-P.lOpt)*0.4;const warn=[];
+  const clamp=gcCount(s.slice(-5));
+  if(clamp===0){pen+=3;warn.push("No 3′ GC clamp")}else if(clamp>3){pen+=2.5;warn.push("3′ end GC-rich ("+clamp+"/5)")}
+  if(s[n-1]!=="G"&&s[n-1]!=="C")pen+=0.5;
+  if(run>=4){pen+=1.5*(run-3);warn.push("Run of "+run+" identical bases")}
+  const dr=diRepeat(s);if(dr>=4){pen+=1.5;warn.push("Dinucleotide repeat ×"+dr)}
+  return {seq:s,len:n,tm:t,gc,pen,warn,clamp};
+}
+function detail(p,T,Trc){
+  const hp=hairpin(p.seq),sd=dimer(p.seq,p.seq);
+  p.hp=hp.any;p.hp3=hp.end;p.sd=sd.any;p.sd3=sd.end;p.stab=endStab(p.seq);
+  if(p.hp<-2){p.pen+=(-2-p.hp)*1.2;p.warn.push("Hairpin "+fmt(p.hp)+" kcal/mol")}
+  if(p.hp3<-1){p.pen+=(-1-p.hp3)*1.5;p.warn.push("3′ hairpin")}
+  if(p.sd<-6){p.pen+=(-6-p.sd)*0.8;p.warn.push("Self-dimer "+fmt(p.sd))}
+  if(p.sd3<-5){p.pen+=(-5-p.sd3)*1.5;p.warn.push("3′ self-dimer "+fmt(p.sd3))}
+  if(p.stab<-9){p.pen+=(-9-p.stab);p.warn.push("Very stable 3′ end")}
+  const hits=countSites(p.seq.slice(-15),T,Trc)-1;
+  p.hits=Math.max(0,hits);
+  if(hits>0){p.pen+=4*hits;p.warn.push("3′ end matches "+hits+" other site"+(hits>1?"s":""))}
+  return p;
+}
+function design(T,P){
+  const Trc=revcomp(T),L=T.length;
+  const tr=(P.trFrom&&P.trTo&&P.trTo>=P.trFrom)?[P.trFrom-1,P.trTo-1]:null;
+  for(let rx=0;rx<=2;rx++){
+    const pMin=rx===2?Math.round(P.pMin*0.7):P.pMin, pMax=rx===2?Math.round(P.pMax*1.3):P.pMax;
+    const lefts=[],rights=[];
+    for(let s=0;s<L;s++){
+      let bestL=null,bestR=null;
+      for(let n=P.lMin;n<=P.lMax;n++){
+        if(s+n>L)break;
+        if(!tr||s+n-1<tr[0]){const p=basic(T.substr(s,n),P,rx);if(p&&(!bestL||p.pen<bestL.pen)){p.start=s;p.end=s+n-1;bestL=p}}
+        if(!tr||s>tr[1]){const p=basic(revcomp(T.substr(s,n)),P,rx);if(p&&(!bestR||p.pen<bestR.pen)){p.start=s;p.end=s+n-1;bestR=p}}
+      }
+      if(bestL)lefts.push(bestL);if(bestR)rights.push(bestR);
+    }
+    const top=(arr,k)=>arr.sort((a,b)=>a.pen-b.pen).slice(0,k).map(p=>detail(p,T,Trc)).sort((a,b)=>a.pen-b.pen).slice(0,Math.ceil(k*0.6));
+    const Ls=top(lefts,500),Rs=top(rights,500);
+    const pairs=[],span=Math.max(1,pMax-pMin);
+    for(const l of Ls)for(const r of Rs){
+      const size=r.end-l.start+1;
+      if(size<pMin||size>pMax||r.start<=l.end)continue;
+      const dT=Math.abs(l.tm-r.tm);if(dT>P.dtm+rx*2)continue;
+      pairs.push({l,r,size,dT,pen:l.pen+r.pen+dT*0.6+Math.abs(size-P.pOpt)/span*3});
+    }
+    if(!pairs.length)continue;
+    pairs.sort((a,b)=>a.pen-b.pen);
+    const cand=pairs.slice(0,600);
+    for(const q of cand){
+      const cd=dimer(q.l.seq,q.r.seq);q.cd=cd.any;q.cd3=cd.end;q.warn=[];
+      if(q.cd<-6){q.pen+=(-6-q.cd)*0.8;q.warn.push("Cross-dimer "+fmt(q.cd))}
+      if(q.cd3<-5){q.pen+=(-5-q.cd3)*1.5;q.warn.push("3′ cross-dimer "+fmt(q.cd3))}
+      if(q.dT>P.dtm){q.warn.push("Tm gap "+fmt(q.dT)+" °C")}
+      if(rx)q.pen+=1.5*rx;
+    }
+    cand.sort((a,b)=>a.pen-b.pen);
+    const pick=[];
+    for(const q of cand){
+      if(pick.some(o=>Math.abs(o.l.start-q.l.start)<4&&Math.abs(o.r.end-q.r.end)<4))continue;
+      pick.push(q);if(pick.length===5)break;
+    }
+    for(const q of pick){
+      const amp=T.substr(q.l.start,q.size);
+      q.prodGC=gcCount(amp)/q.size*100;
+      q.prodTm=81.5+16.6*Math.log10(P.na/1000)+0.41*q.prodGC-675/q.size;
+      const mt=Math.min(q.l.tm,q.r.tm);
+      q.ta=Math.min(mt-1,Math.max(mt-7,0.3*mt+0.7*q.prodTm-14.9));
+      q.score=Math.max(0,Math.min(100,Math.round(100*Math.exp(-q.pen/14))));
+    }
+    return {pairs:pick,relax:rx,tested:pairs.length};
+  }
+  return {pairs:[],relax:3};
+}
+
+/* ---------- parsing ---------- */
+function cleanSeq(raw){
+  const s=raw.toUpperCase().replace(/U/g,"T").replace(/[\s\d\/*\-.]/g,"");
+  const bad=s.replace(/[ACGTRYSWKMBDHVN]/g,"");
+  if(bad.length>Math.max(3,s.length*0.02))throw new Error("The sequence contains characters that are not nucleotides (e.g. “"+esc(bad.slice(0,8))+"”). Protein sequences can't be used.");
+  return s.replace(/[^ACGTRYSWKMBDHVN]/g,"");
+}
+function parseGB(txt){
+  const recs=[];
+  for(const chunk of txt.split(/^\/\/\s*$/m)){
+    if(!/LOCUS/.test(chunk)||!/^ORIGIN/m.test(chunk))continue;
+    const acc=(chunk.match(/^ACCESSION\s+(\S+)/m)||[])[1]||"";
+    const ver=(chunk.match(/^VERSION\s+(\S+)/m)||[])[1]||acc;
+    const def=((chunk.match(/^DEFINITION\s+([\s\S]*?)\n(?=\S)/m)||[])[1]||"").replace(/\s+/g," ").trim();
+    const seq=cleanSeq(chunk.split(/^ORIGIN.*$/m)[1]||"");
+    const cds=[];
+    const re=/^ {5}CDS {2,}([^\n]+(?:\n {21}(?!\/)[^\n]*)*)((?:\n {21}\/[^\n]*)*)/gm;let m;
+    while((m=re.exec(chunk))){
+      const nums=(m[1].match(/\d+/g)||[]).map(Number);if(!nums.length)continue;
+      const g=(m[2].match(/\/gene="([^"]+)"/)||[])[1]||(m[2].match(/\/product="([^"]+)"/)||[])[1]||"CDS";
+      cds.push({start:Math.min(...nums),end:Math.max(...nums),label:g,complement:/complement/.test(m[1])});
+    }
+    recs.push({name:ver||"GenBank record",desc:def,seq,cds});
+  }
+  return recs;
+}
+function parseEMBL(txt){
+  const recs=[];
+  for(const chunk of txt.split(/^\/\/\s*$/m)){
+    if(!/^ID /m.test(chunk)||!/^SQ /m.test(chunk))continue;
+    const acc=((chunk.match(/^AC\s+(\S+)/m)||[])[1]||"").replace(/;$/,"");
+    const de=(chunk.match(/^DE\s+(.+)$/m)||[])[1]||"";
+    recs.push({name:acc||"EMBL record",desc:de.trim(),seq:cleanSeq(chunk.split(/^SQ .*$/m)[1]||""),cds:[]});
+  }
+  return recs;
+}
+function parseText(txt,fname){
+  txt=txt.replace(/\r/g,"");
+  if(/^LOCUS/m.test(txt)&&/^ORIGIN/m.test(txt))return parseGB(txt);
+  if(/^ID /m.test(txt)&&/^SQ /m.test(txt))return parseEMBL(txt);
+  if(/^\s*>/.test(txt)||/\n>/.test(txt)){
+    const recs=[];
+    for(const blk of txt.split(/^>/m).slice(1)){
+      const nl=blk.indexOf("\n");const head=(nl<0?blk:blk.slice(0,nl)).trim();
+      const seq=cleanSeq(nl<0?"":blk.slice(nl+1));
+      if(seq.length)recs.push({name:head.split(/\s+/)[0]||"Sequence",desc:head.split(/\s+/).slice(1).join(" "),seq,cds:[]});
+    }
+    return recs;
+  }
+  if(/[,\t;]/.test(txt)&&/\n/.test(txt.trim())){
+    const recs=[];
+    txt.split("\n").forEach((line,i)=>{
+      const cells=line.split(/[,\t;]/).map(c=>c.trim().replace(/^"|"$/g,""));
+      const sq=cells.filter(c=>/^[ACGTUNacgtun]{30,}$/.test(c)).sort((a,b)=>b.length-a.length)[0];
+      if(sq){const nm=cells.find(c=>c&&c!==sq&&!/^\d+$/.test(c))||("row "+(i+1));recs.push({name:nm,desc:"",seq:cleanSeq(sq),cds:[]})}
+    });
+    if(recs.length)return recs;
+  }
+  return [{name:(fname||"Pasted sequence").replace(/\.[^.]+$/,""),desc:"",seq:cleanSeq(txt),cds:[]}];
+}
+const ascii=(dv,o,n)=>{let s="";for(let i=0;i<n;i++)s+=String.fromCharCode(dv.getUint8(o+i));return s};
+function parseAB1(buf,fname){
+  const dv=new DataView(buf);
+  if(ascii(dv,0,4)!=="ABIF")throw new Error("This .ab1 file is not a valid ABIF trace.");
+  const n=dv.getInt32(18),off=dv.getInt32(26),pb={};
+  for(let k=0;k<n;k++){const e=off+k*28;const name=ascii(dv,e,4),num=dv.getInt32(e+4),cnt=dv.getInt32(e+12),size=dv.getInt32(e+16);
+    const d=size<=4?e+20:dv.getInt32(e+20);if(name==="PBAS")pb[num]=ascii(dv,d,cnt)}
+  const s=pb[2]||pb[1];if(!s)throw new Error("No base calls (PBAS) found in this trace file.");
+  return [{name:fname.replace(/\.[^.]+$/,""),desc:"Sanger base calls",seq:cleanSeq(s),cds:[]}];
+}
+function parseSnapGene(buf,fname){
+  const dv=new DataView(buf);let p=0;
+  while(p+5<=buf.byteLength){const t=dv.getUint8(p),len=dv.getUint32(p+1);
+    if(t===0)return [{name:fname.replace(/\.[^.]+$/,""),desc:"SnapGene file"+((dv.getUint8(p+5)&1)?" (circular)":""),seq:cleanSeq(ascii(dv,p+6,len-1)),cds:[]}];
+    p+=5+len}
+  throw new Error("No DNA sequence segment found in this SnapGene file.");
+}
+async function readFile(file){
+  let name=file.name,buf=await file.arrayBuffer();
+  if(/\.gz$/i.test(name)){
+    if(typeof DecompressionStream==="undefined")throw new Error("This browser can't open .gz files. Unzip it first.");
+    buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();name=name.replace(/\.gz$/i,"");
+  }
+  if(/\.(ab1|abi)$/i.test(name))return parseAB1(buf,name);
+  if(/\.dna$/i.test(name))return parseSnapGene(buf,name);
+  if(/\.(xdna|docx?|xlsx?|pdf)$/i.test(name))throw new Error("That file type isn't supported. Export the sequence as FASTA or GenBank and upload that.");
+  return parseText(new TextDecoder().decode(buf),name);
+}
+
+/* ---------- NCBI ---------- */
+const EU="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+const isAcc=q=>/^([A-Z]{1,2}_)?[A-Z]{1,6}\d{5,12}(\.\d+)?$/i.test(q);
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error("NCBI returned "+r.status);return r.json()}
+async function fetchNCBI(q,org,from,to){
+  let id=q;
+  if(!isAcc(q)){
+    const o=org?` AND "${org}"[Organism]`:"";
+    for(const f of ["refseq_select[filter]","srcdb_refseq[prop] AND biomol_mrna[prop]","biomol_mrna[prop]"]){
+      const j=await getJSON(EU+"esearch.fcgi?db=nuccore&retmode=json&retmax=1&term="+encodeURIComponent(`${q}[Gene Name]${o} AND ${f}`));
+      if(j.esearchresult&&j.esearchresult.idlist.length){id=j.esearchresult.idlist[0];break}
+    }
+    if(id===q)throw new Error("No nucleotide record found for gene “"+esc(q)+"”"+(org?" in "+esc(org):"")+". Try an accession number.");
+  }
+  if(!from&&!to){
+    const s=await getJSON(EU+"esummary.fcgi?db=nuccore&retmode=json&id="+encodeURIComponent(id));
+    const uid=s.result&&s.result.uids&&s.result.uids[0];
+    if(!uid)throw new Error("Accession “"+esc(q)+"” was not found in NCBI Nucleotide.");
+    const len=s.result[uid].slen;
+    if(len>150000)throw new Error("This record is "+nf.format(len)+" bp. Enter a From/To range of up to 150 kb around your gene.");
+  }
+  let u=EU+"efetch.fcgi?db=nuccore&rettype=gb&retmode=text&id="+encodeURIComponent(id);
+  if(from)u+="&seq_start="+from;if(to)u+="&seq_stop="+to;
+  const r=await fetch(u);if(!r.ok)throw new Error("NCBI returned "+r.status+" for “"+esc(q)+"”.");
+  const recs=parseGB(await r.text());
+  if(!recs.length||!recs[0].seq.length)throw new Error("NCBI returned no sequence for “"+esc(q)+"”.");
+  return recs;
+}
+
+/* ---------- universal: multi-sequence input ---------- */
+function cleanAlnSeq(raw,name){
+  const s=raw.toUpperCase().replace(/U/g,"T").replace(/[\s\d\/*]/g,"").replace(/[.~]/g,"-");
+  const bad=s.replace(/[ACGTRYSWKMBDHVN\-]/g,"");
+  if(bad.length>Math.max(3,s.length*0.02))throw new Error("“"+esc(name||"A sequence")+"” contains characters that are not nucleotides (e.g. “"+esc(bad.slice(0,8))+"”). Protein alignments can't be used.");
+  return s.replace(/[^ACGTRYSWKMBDHVN\-]/g,"");
+}
+function byName(lines){ // [[name,chunk],...] -> ordered records, chunks appended per name
+  const order=[],map=new Map();
+  for(const [n,c] of lines){if(!map.has(n)){map.set(n,"");order.push(n)}map.set(n,map.get(n)+c)}
+  return order.map(n=>({name:n,seq:cleanAlnSeq(map.get(n),n)}));
+}
+function parseMulti(txt){
+  txt=txt.replace(/\r/g,"");const t=txt.trim();
+  if(/^(CLUSTAL|MUSCLE|PROBCONS|MAFFT|T-COFFEE)/i.test(t)){
+    const ls=[];for(const line of t.split("\n").slice(1)){if(!line.trim()||/^\s/.test(line))continue;const m=line.match(/^(\S+)\s+(\S+)/);if(m)ls.push([m[1],m[2]])}
+    return byName(ls);
+  }
+  if(/^# STOCKHOLM/.test(t)){
+    const ls=[];for(const line of t.split("\n")){if(!line.trim()||line[0]==="#"||line.startsWith("//"))continue;const m=line.match(/^(\S+)\s+(\S+)/);if(m)ls.push([m[1],m[2]])}
+    return byName(ls);
+  }
+  if(/#NEXUS/i.test(t)){
+    const m=t.match(/\bmatrix\b([\s\S]*?);/i);if(!m)throw new Error("No MATRIX block found in this NEXUS file.");
+    const ls=[];for(const line of m[1].split("\n")){const s=line.trim();if(!s||s[0]==="[")continue;const mm=s.match(/^('[^']+'|"[^"]+"|\S+)\s+(.+)$/);if(mm)ls.push([mm[1].replace(/^['"]|['"]$/g,""),mm[2]])}
+    return byName(ls);
+  }
+  if(/^LOCUS/m.test(t)&&/^ORIGIN/m.test(t))return parseGB(t).map(r=>({name:r.name,seq:r.seq}));
+  if(/^ID /m.test(t)&&/^SQ /m.test(t))return parseEMBL(t).map(r=>({name:r.name,seq:r.seq}));
+  if(/^>/.test(t)){
+    const recs=[];
+    for(const blk of t.split(/^>/m).slice(1)){
+      const nl=blk.indexOf("\n");const head=(nl<0?blk:blk.slice(0,nl)).trim();
+      const name=head.split(/\s+/)[0]||("seq"+(recs.length+1));
+      const seq=cleanAlnSeq(nl<0?"":blk.slice(nl+1),name);
+      if(seq.replace(/-/g,"").length)recs.push({name,seq,desc:head.slice(name.length).trim()});
+    }
+    return recs;
+  }
+  const first=t.split("\n")[0].trim();
+  if(/^\d+\s+\d+/.test(first)){ // PHYLIP: try sequential, then interleaved
+    const [n,len]=first.split(/\s+/).map(Number);
+    const lines=t.split("\n").slice(1).filter(l=>l.trim());
+    const ok=rs=>rs.length===n&&rs.every(r=>r.raw.replace(/\s/g,"").length===len);
+    let recs=[],cur=null;
+    for(const l of lines){if(!cur||cur.raw.replace(/\s/g,"").length>=len){const m=l.trim().match(/^(\S+)\s*(.*)$/);cur={name:m[1],raw:m[2]||""};recs.push(cur)}else cur.raw+=l.trim()}
+    if(!ok(recs)){
+      recs=[];let i=0;
+      for(const l of lines){if(recs.length<n){const m=l.trim().match(/^(\S+)\s+(.*)$/);if(m)recs.push({name:m[1],raw:m[2]});continue}recs[i%n].raw+=l.trim();i++}
+    }
+    return recs.map(r=>({name:r.name,seq:cleanAlnSeq(r.raw,r.name)}));
+  }
+  throw new Error("This doesn't look like a multi-sequence file. Use FASTA (aligned or not), Clustal, Stockholm, PHYLIP, NEXUS or GenBank.");
+}
+
+/* ---------- universal: alignment ---------- */
+const BIDX=new Int8Array(128).fill(4);BIDX[65]=0;BIDX[67]=1;BIDX[71]=2;BIDX[84]=3;
+function kmerOrient(ref,s){
+  const k=10,set=new Set();for(let i=0;i+k<=ref.length;i+=1)set.add(ref.substr(i,k));
+  const cnt=x=>{let c=0;for(let i=0;i+k<=x.length;i+=2)if(set.has(x.substr(i,k)))c++;return c};
+  const f=cnt(s),rc=revcomp(s),r=cnt(rc);
+  return r>f*1.5&&r>3?{seq:rc,flipped:true}:{seq:s,flipped:false};
+}
+// overlap (semi-global) affine alignment of b onto reference a; returns per-ref-position chars and insertion counts
+function alignToRef(a,b){
+  const n=a.length,m=b.length;
+  if(n*m>40e6)throw new Error("Sequences are too long to align here ("+nf.format(n)+" × "+nf.format(m)+" bp). Upload a pre-aligned file, or trim to the region of interest.");
+  const MA=2,MI=-3,GO=-5,GE=-2,NEG=-1e9,W=m+1;
+  const ai=new Int8Array(n),bi=new Int8Array(m);
+  for(let i=0;i<n;i++)ai[i]=BIDX[a.charCodeAt(i)];for(let j=0;j<m;j++)bi[j]=BIDX[b.charCodeAt(j)];
+  let pM=new Float64Array(W),pX=new Float64Array(W).fill(NEG),pY=new Float64Array(W).fill(NEG);
+  let cM=new Float64Array(W),cX=new Float64Array(W),cY=new Float64Array(W);
+  const tb=new Uint8Array((n+1)*W);
+  let best=NEG,bi_=0,bj=0,bs=0;
+  for(let i=1;i<=n;i++){
+    cM[0]=0;cX[0]=NEG;cY[0]=NEG;
+    const x=ai[i-1],row=i*W;
+    for(let j=1;j<=m;j++){
+      const y=bi[j-1];const s=(x===4||y===4)?0:(x===y?MA:MI);
+      // M
+      let v=pM[j-1],src=0;if(pX[j-1]>v){v=pX[j-1];src=1}if(pY[j-1]>v){v=pY[j-1];src=2}
+      cM[j]=v+s;
+      // X: gap in b (consume a)
+      let xo=pM[j]+GO,xe=pX[j]+GE,xs=0;if(xe>xo){xo=xe;xs=1}cX[j]=xo;
+      // Y: gap in a (consume b)
+      let yo=cM[j-1]+GO,ye=cY[j-1]+GE,ys=0;if(ye>yo){yo=ye;ys=1}cY[j]=yo;
+      tb[row+j]=src|(xs<<2)|(ys<<3);
+    }
+    // last column end
+    {const j=m;let v=cM[j],st=0;if(cX[j]>v){v=cX[j];st=1}if(cY[j]>v){v=cY[j];st=2}if(v>best){best=v;bi_=i;bj=j;bs=st}}
+    let t;t=pM;pM=cM;cM=t;t=pX;pX=cX;cX=t;t=pY;pY=cY;cY=t;
+  }
+  // last row end (pM etc now hold row n)
+  for(let j=1;j<=m;j++){let v=pM[j],st=0;if(pX[j]>v){v=pX[j];st=1}if(pY[j]>v){v=pY[j];st=2}if(v>best){best=v;bi_=n;bj=j;bs=st}}
+  const out=new Uint8Array(n).fill(46),ins=new Uint16Array(n);
+  let i=bi_,j=bj,st=bs,matches=0,cols=0;
+  while(i>0&&j>0){
+    const t=tb[i*W+j];
+    if(st===0){out[i-1]=b.charCodeAt(j-1);cols++;if(a[i-1]===b[j-1])matches++;st=t&3;i--;j--}
+    else if(st===1){out[i-1]=45;cols++;st=(t>>2)&1?1:0;i--}
+    else{ins[i-1]++;st=(t>>3)&1?2:0;j--}
+  }
+  return {out,ins,ident:cols?matches/cols:0};
+}
+function isAligned(seqs){
+  const L=seqs[0].seq.length;if(!seqs.every(s=>s.seq.length===L))return false;
+  if(seqs.some(s=>s.seq.includes("-")))return true;
+  let same=0,tot=0;const r=seqs[0].seq;
+  for(const s of seqs.slice(1,20))for(let i=0;i<L;i+=3){tot++;if(s.seq[i]===r[i])same++}
+  return tot===0||same/tot>0.6;
+}
+function projectAligned(seqs){
+  const N=seqs.length,C=seqs[0].seq.length;
+  const raw=seqs.map(s=>{const a=new Uint8Array(C);for(let i=0;i<C;i++)a[i]=s.seq.charCodeAt(i);
+    let i=0;while(i<C&&a[i]===45)a[i++]=46;i=C-1;while(i>=0&&a[i]===45)a[i--]=46;return a});
+  const keep=[];
+  for(let c=0;c<C;c++){let nd=0,g=0;for(let k=0;k<N;k++){const v=raw[k][c];if(v!==46){nd++;if(v===45)g++}}if(nd>0&&g/nd<0.5)keep.push(c)}
+  if(keep.length<40)throw new Error("Too few well-aligned columns ("+keep.length+"). Check that the sequences are aligned and cover the same region.");
+  const L=keep.length,rows=[],ins=[];
+  for(let k=0;k<N;k++){
+    const r=new Uint8Array(L),is=new Uint16Array(L);let ki=0,last=-1;
+    for(let c=0;c<C;c++){
+      if(ki<L&&keep[ki]===c){r[ki]=raw[k][c];last=ki;ki++}
+      else{const v=raw[k][c];if(v!==45&&v!==46&&last>=0&&ki<L)is[last]++}
+    }
+    rows.push(r);ins.push(is);
+  }
+  return {names:seqs.map(s=>s.name),rows,ins,L,aligned:true,refIdx:-1,flipped:[],dropped:C-L};
+}
+async function starAlign(seqs,refIdx,onProg){
+  let ref=seqs[refIdx].seq.replace(/-/g,"");
+  {let fl=0;for(let k=0;k<seqs.length;k++)if(k!==refIdx&&kmerOrient(ref,seqs[k].seq.replace(/-/g,"")).flipped)fl++;if(fl>(seqs.length-1)/2)ref=revcomp(ref)}
+  const rows=[],ins=[],flipped=[],idents=[],L=ref.length;
+  for(let k=0;k<seqs.length;k++){
+    const s=seqs[k].seq.replace(/-/g,"");
+    if(k===refIdx){const r=new Uint8Array(L);for(let i=0;i<L;i++)r[i]=ref.charCodeAt(i);rows.push(r);ins.push(new Uint16Array(L));flipped.push(ref!==seqs[refIdx].seq.replace(/-/g,""));idents.push(1);continue}
+    const o=kmerOrient(ref,s);
+    const al=alignToRef(ref,o.seq);
+    rows.push(al.out);ins.push(al.ins);flipped.push(o.flipped);idents.push(al.ident);
+    if(onProg){onProg(k+1,seqs.length);await new Promise(r=>setTimeout(r,0))}
+  }
+  return {names:seqs.map(s=>s.name),rows,ins,L,aligned:false,refIdx,flipped,idents,dropped:0};
+}
+async function buildAlignment(seqs,refIdx,onProg){
+  if(seqs.length<2)throw new Error("Universal design needs at least 2 sequences. This input has "+seqs.length+".");
+  if(seqs.length>500)throw new Error("Up to 500 sequences can be used at once. This input has "+nf.format(seqs.length)+".");
+  const short=seqs.filter(s=>s.seq.replace(/-/g,"").length<60);
+  if(short.length)throw new Error("“"+esc(short[0].name)+"” is shorter than 60 bp. Remove very short sequences and try again.");
+  let aln;
+  if(isAligned(seqs))aln=projectAligned(seqs);
+  else{
+    if(refIdx==null||refIdx<0){refIdx=0;let mx=0;seqs.forEach((s,i)=>{const l=s.seq.replace(/-/g,"").length;if(l>mx){mx=l;refIdx=i}})}
+    aln=await starAlign(seqs,refIdx,onProg);
+  }
+  aln.stats=colStats(aln);
+  return aln;
+}
+function colStats(aln){
+  const {rows,ins,L}=aln,N=rows.length;
+  const cnt=new Uint16Array(L*6),ident=new Float32Array(L),dataF=new Float32Array(L),insF=new Float32Array(L);let maj="";
+  for(let i=0;i<L;i++){
+    let nd=0,ni=0;
+    for(let k=0;k<N;k++){const v=rows[k][i];if(v===46)continue;nd++;const b=v===45?4:BIDX[v];cnt[i*6+(b===4&&v!==45?5:b)]++;if(ins[k][i])ni++}
+    let mb=0,mv=-1;for(let b=0;b<4;b++)if(cnt[i*6+b]>mv){mv=cnt[i*6+b];mb=b}
+    maj+=mv>0?"ACGT"[mb]:"N";
+    ident[i]=nd?mv/nd:0;dataF[i]=nd/N;insF[i]=nd?ni/nd:0;
+  }
+  let sum=0,full=0;for(let i=0;i<L;i++){sum+=ident[i];if(ident[i]>=0.999&&dataF[i]>0.5)full++}
+  return {cnt,ident,dataF,insF,maj,meanId:sum/L,fullCons:full};
+}
+
+/* ---------- universal: primer design ---------- */
+const MASK2IUPAC=" ACMGRSVTWYHKDBN";
+const IUPAC2MASK={A:1,C:2,G:4,T:8,R:5,Y:10,S:6,W:9,K:12,M:3,B:14,D:13,H:11,V:7,N:15};
+const popc=m=>(m&1)+((m>>1)&1)+((m>>2)&1)+((m>>3)&1);
+function expand(p,cap){
+  let out=[""];
+  for(const ch of p){const m=IUPAC2MASK[ch]||15,bs=[];for(let b=0;b<4;b++)if(m>>b&1)bs.push("ACGT"[b]);
+    const nx=[];for(const o of out)for(const b of bs)nx.push(o+b);out=nx.length>cap?nx.filter((_,i)=>i%Math.ceil(nx.length/cap)===0):nx}
+  return out;
+}
+function designUni(aln,P,U){
+  const {rows,ins,L}=aln,N=rows.length,st=aln.stats,maj=st.maj,majRc=revcomp(maj);
+  // per-column base set (mask) and per-column miss fraction under that set
+  const mask=new Uint8Array(L),miss=new Float32Array(L);
+  for(let i=0;i<L;i++){
+    let nd=0;for(let b=0;b<6;b++)nd+=st.cnt[i*6+b];
+    let m=0,best=0,bm=0;
+    for(let b=0;b<4;b++){const c=st.cnt[i*6+b];if(c>best){best=c;bm=1<<b}if(nd&&c/nd>=U.thr)m|=1<<b}
+    if(!m)m=bm;mask[i]=m;
+    let cov=st.cnt[i*6+5];for(let b=0;b<4;b++)if(m>>b&1)cov+=st.cnt[i*6+b];
+    miss[i]=nd?1-cov/nd:1;
+  }
+  const tr=(P.trFrom&&P.trTo&&P.trTo>=P.trFrom)?[P.trFrom-1,P.trTo-1]:null;
+  const winInfo=(s,e,rev)=>{ // returns null or {deg,iupac(top),pen3,missPen,minData}
+    let deg=1,top="",mp=0,minD=1;
+    for(let c=s;c<=e;c++){
+      const m=mask[c];if(maj[c]==="N")return null;
+      const d=rev?c-s:e-c; // distance from primer 3' end
+      if(d<U.c3&&popc(m)>1)return null;
+      deg*=popc(m);if(deg>U.maxDeg)return null;
+      top+=MASK2IUPAC[m];
+      mp+=miss[c]*(d<U.c3?6:d<8?2:1);
+      if(c<e)mp+=st.insF[c]*(d<U.c3+1?6:2);
+      if(st.dataF[c]<minD)minD=st.dataF[c];
+    }
+    return {deg,top,mp,minD};
+  };
+  const coverage=(p,s,e,rev)=>{
+    const cls=new Uint8Array(N);let nd=0,tol=0,perf=0;
+    for(let k=0;k<N;k++){
+      const r=rows[k],is=ins[k];let mm=0,mm3=0,nodata=false;
+      for(let c=s;c<=e;c++){
+        const v=r[c];if(v===46){nodata=true;break}
+        const d=rev?c-s:e-c;
+        let bad=false;
+        if(v===45)bad=true;else{const b=BIDX[v];if(b<4&&!(p.mask[c-s]>>b&1))bad=true}
+        if(c<e&&is[c])bad=true;
+        if(bad){mm++;if(d<U.c3)mm3++}
+      }
+      if(nodata){cls[k]=0;continue}
+      nd++;
+      if(mm===0){perf++;tol++;cls[k]=3}else if(mm<=U.mm&&mm3===0){tol++;cls[k]=2}else cls[k]=1;
+    }
+    p.cls=cls;p.nd=nd;p.cov=nd?tol/nd:0;p.perf=nd?perf/nd:0;
+  };
+  for(let rx=0;rx<=2;rx++){
+    const pMin=rx===2?Math.round(P.pMin*0.7):P.pMin,pMax=rx===2?Math.round(P.pMax*1.3):P.pMax;
+    const lefts=[],rights=[];
+    for(let s=0;s<L;s++){
+      let bestL=null,bestR=null;
+      for(let n=P.lMin;n<=P.lMax;n++){
+        const e=s+n-1;if(e>=L)break;
+        if(!tr||e<tr[0]){
+          const w=winInfo(s,e,false);
+          if(w){const p=basic(maj.substr(s,n),P,rx);
+            if(p){p.mp=w.mp;p.pen+=w.mp*4+Math.log2(w.deg)*1.6+(1-w.minD)*15;
+              if(!bestL||p.pen<bestL.pen){p.start=s;p.end=e;p.iupac=w.top;p.deg=w.deg;p.minD=w.minD;bestL=p}}}
+        }
+        if(!tr||s>tr[1]){
+          const w=winInfo(s,e,true);
+          if(w){const p=basic(revcomp(maj.substr(s,n)),P,rx);
+            if(p){p.mp=w.mp;p.pen+=w.mp*4+Math.log2(w.deg)*1.6+(1-w.minD)*15;
+              if(!bestR||p.pen<bestR.pen){p.start=s;p.end=e;p.iupac=revcomp(w.top);p.top=w.top;p.deg=w.deg;p.minD=w.minD;bestR=p}}}
+        }
+      }
+      if(bestL)lefts.push(bestL);if(bestR)rights.push(bestR);
+    }
+    const finish=(p,rev)=>{
+      detail(p,maj,majRc);
+      const top=rev?p.top:p.iupac;p.mask=[];for(const ch of top)p.mask.push(IUPAC2MASK[ch]);
+      coverage(p,p.start,p.end,rev);
+      p.pen+=-p.mp*3+(1-p.cov)*30+(1-p.perf)*4;
+      if(p.cov<0.9)p.warn.push("Covers "+Math.round(p.cov*100)+"% of sequences");
+      if(p.minD<0.8)p.warn.push("Only "+Math.round(p.minD*100)+"% of sequences span this site");
+      const ex=expand(p.iupac,256);let tmn=1e9,tmx=-1e9,gcs=0;
+      for(const x of ex){const t=tm(x,P);if(t<tmn)tmn=t;if(t>tmx)tmx=t;gcs+=gcCount(x)/x.length*100}
+      p.tmMin=tmn;p.tmMax=tmx;p.gc=gcs/ex.length;p.seq=p.iupac;
+      if(tmx-tmn>5){p.pen+=(tmx-tmn-5)*0.5;p.warn.push("Wide Tm spread "+fmt(tmn)+"–"+fmt(tmx)+" °C")}
+      if(p.deg>1)p.warn.push("Degeneracy "+p.deg+"×");
+      return p;
+    };
+    const top=(arr,rev,k)=>arr.sort((a,b)=>a.pen-b.pen).slice(0,k).map(p=>finish(p,rev)).sort((a,b)=>a.pen-b.pen).slice(0,Math.ceil(k*0.6));
+    const Ls=top(lefts,false,400),Rs=top(rights,true,400);
+    const pairs=[],span=Math.max(1,pMax-pMin);
+    for(const l of Ls)for(const r of Rs){
+      const size=r.end-l.start+1;
+      if(size<pMin||size>pMax||r.start<=l.end)continue;
+      const dT=Math.abs(l.tm-r.tm);if(dT>P.dtm+rx*2)continue;
+      pairs.push({l,r,size,dT,pen:l.pen+r.pen+dT*0.6+Math.abs(size-P.pOpt)/span*3});
+    }
+    if(!pairs.length)continue;
+    pairs.sort((a,b)=>a.pen-b.pen);
+    const cand=pairs.slice(0,600);
+    for(const q of cand){
+      let nd=0,tol=0,perf=0;
+      for(let k=0;k<N;k++){const a=q.l.cls[k],b=q.r.cls[k];if(!a||!b)continue;nd++;if(a>=2&&b>=2)tol++;if(a===3&&b===3)perf++}
+      q.nd=nd;q.cov=nd?tol/nd:0;q.perf=nd?perf/nd:0;
+      q.pen+=(1-q.cov)*10;
+      const cd=dimer(maj.substr(q.l.start,q.l.len),revcomp(maj.substr(q.r.start,q.r.len)));q.cd=cd.any;q.cd3=cd.end;q.warn=[];
+      if(q.cd<-6){q.pen+=(-6-q.cd)*0.8;q.warn.push("Cross-dimer "+fmt(q.cd))}
+      if(q.cd3<-5){q.pen+=(-5-q.cd3)*1.5;q.warn.push("3′ cross-dimer "+fmt(q.cd3))}
+      if(q.dT>P.dtm)q.warn.push("Tm gap "+fmt(q.dT)+" °C");
+      if(rx)q.pen+=1.5*rx;
+    }
+    cand.sort((a,b)=>a.pen-b.pen);
+    const pick=[];
+    for(const q of cand){if(pick.some(o=>Math.abs(o.l.start-q.l.start)<4&&Math.abs(o.r.end-q.r.end)<4))continue;pick.push(q);if(pick.length===5)break}
+    for(const q of pick){
+      const amp=maj.substr(q.l.start,q.size);
+      q.prodGC=gcCount(amp)/q.size*100;
+      q.prodTm=81.5+16.6*Math.log10(P.na/1000)+0.41*q.prodGC-675/q.size;
+      const mt=Math.min(q.l.tmMin,q.r.tmMin);
+      q.ta=Math.min(mt-1,Math.max(mt-7,0.3*mt+0.7*q.prodTm-14.9));
+      // product size range across sequences amplified
+      let smin=1e9,smax=0;
+      for(let k=0;k<N;k++){if(q.l.cls[k]<2||q.r.cls[k]<2)continue;const r=rows[k],is=ins[k];let c=0;
+        for(let i=q.l.start;i<=q.r.end;i++){if(r[i]!==45&&r[i]!==46)c++;if(i<q.r.end)c+=is[i]}
+        if(c<smin)smin=c;if(c>smax)smax=c}
+      q.sMin=smin>smax?q.size:smin;q.sMax=smax||q.size;
+      q.score=Math.max(0,Math.min(100,Math.round(100*Math.exp(-q.pen/14))));
+    }
+    return {pairs:pick,relax:rx,tested:pairs.length,mask};
+  }
+  return {pairs:[],relax:3};
+}
+
+/* ---------- state + UI ---------- */
+const PRESETS={
+  pcr:{pMin:150,pOpt:500,pMax:1500,lMin:18,lOpt:20,lMax:24,tMin:57,tOpt:60,tMax:63,gMin:40,gMax:60,dtm:3},
+  qpcr:{pMin:70,pOpt:120,pMax:200,lMin:18,lOpt:20,lMax:24,tMin:58,tOpt:60,tMax:62,gMin:40,gMax:60,dtm:2},
+  seq:{pMin:500,pOpt:800,pMax:1200,lMin:18,lOpt:21,lMax:25,tMin:56,tOpt:60,tMax:64,gMin:40,gMax:60,dtm:3},
+  long:{pMin:1000,pOpt:2000,pMax:3000,lMin:20,lOpt:24,lMax:28,tMin:60,tOpt:63,tMax:66,gMin:40,gMax:60,dtm:3}
+};
+const CHEM={na:50,mg:1.5,dntp:0.2,oligo:250};
+const FIELDS=["pMin","pOpt","pMax","lMin","lOpt","lMax","tMin","tOpt","tMax","gMin","gMax","dtm"];
+function applyPreset(k){if(!PRESETS[k])return;for(const f of FIELDS)$("#"+f).value=PRESETS[k][f];setPresetBtn(k)}
+function setPresetBtn(k){document.querySelectorAll(".presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===k?"true":"false"))}
+applyPreset("pcr");for(const k in CHEM)$("#"+k).value=CHEM[k];
+document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{applyPreset(b.dataset.p);if(hasData())run()}));
+FIELDS.forEach(f=>$("#"+f).addEventListener("input",()=>setPresetBtn("")));
+
+const S={recs:[],cur:0,source:"",res:null,sel:0,mode:"single",aln:null,useqs:null,uSource:"",alnJob:0};
+const curRec=()=>S.recs[S.cur];
+
+function setStep(n){["#st1","#st2","#st3"].forEach((id,i)=>{const el=$(id);el.classList.toggle("done",i<n);el.classList.toggle("on",i===n||(n===3&&i===2))})}
+
+const TABINFO={
+  acc:["Look up by accession","Fetch a GenBank record or gene from NCBI",'<path d="M7 1.8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 0 0 7 1.8zM11 11l3.5 3.5"/>'],
+  paste:["Paste a sequence","FASTA, GenBank, EMBL or raw bases",'<rect x="3" y="2.5" width="10" height="12" rx="2"/><path d="M6 6.5h4M6 9.5h4"/>'],
+  file:["Upload a sequence file","Drag and drop or browse your computer",'<path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2.5 11v2.5h11V11"/>'],
+  upaste:["Paste many sequences","Aligned or unaligned, at least 2 sequences",'<path d="M2 4h12M2 8h12M2 12h12"/><rect x="5.5" y="2" width="3" height="12" rx="1"/>'],
+  ufile:["Upload an alignment","Or several sequence files of the same gene",'<path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2.5 11v2.5h11V11"/>'],
+  uacc:["Fetch many accessions","Download a set of GenBank records and align them",'<path d="M7 1.8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 0 0 7 1.8zM11 11l3.5 3.5"/>']
+};
+const curTabs={singleIn:null,uniIn:null};let lastHdr=null;
+function selectTab(tab,anim=true){
+  const btn=document.querySelector(`.tabs button[data-tab="${tab}"]`),root=btn.closest(".tabsroot"),key=root.id,prev=curTabs[key];
+  const order=[...root.querySelectorAll(".tabs button")].map(b=>b.dataset.tab),dir=prev&&order.indexOf(tab)<order.indexOf(prev)?"enter-l":"enter-r";
+  root.querySelectorAll(".tabs button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-selected",on?"true":"false");if(on)root.querySelector(".ind").style.transform=`translateX(${x.dataset.i*100}%)`});
+  root.querySelectorAll(".pane").forEach(p=>{const on=p.dataset.pane===tab;p.hidden=!on;p.classList.remove("enter-l","enter-r");if(on&&anim&&prev&&prev!==tab){void p.offsetWidth;p.classList.add(dir)}});
+  const [h,sub,icon]=TABINFO[tab];$("#in-h").textContent=h;$("#inSub").textContent=sub;
+  const ic=$("#inIc");ic.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;
+  ic.classList.remove("swap");if(lastHdr&&lastHdr!==tab){void ic.offsetWidth;ic.classList.add("swap")}
+  curTabs[key]=tab;lastHdr=tab;
+}
+selectTab("acc");selectTab("upaste");selectTab("acc",false);
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>selectTab(b.dataset.tab)));
+document.querySelectorAll(".examples button").forEach(b=>b.addEventListener("click",()=>{$("#acc").value=b.dataset.ex;$("#org").value=b.dataset.org||"";$("#fetchBtn").click()}));
+
+function setMsg(id,html,kind="err"){$(id).innerHTML=html?`<p class="msg ${kind}">${html}</p>`:""}
+
+function emptyState(){
+  S.res=null;
+  if(S.mode==="uni"){emptyStateU();return}
+  $("#results").innerHTML=`<div class="empty">
+    <svg viewBox="0 0 420 120" aria-hidden="true">
+      <line x1="20" y1="52" x2="400" y2="52" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+      <line x1="20" y1="68" x2="400" y2="68" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="120" y="58" width="180" height="4" rx="2" fill="var(--accent)" opacity=".18"/>
+      <g class="arrowF"><path d="M96 36h50l9 6-9 6H96z" fill="var(--fwd)"/></g>
+      <g class="arrowR"><path d="M324 72h-50l-9 6 9 6h50z" fill="var(--rev)"/></g>
+      <text x="210" y="112" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--sans)">amplicon</text>
+    </svg>
+    <h2>No template loaded yet</h2>
+    <p>Add a sequence to start. Results appear here once a real template is loaded: five ranked primer pairs with Tm, Ta, GC%, length and a score.</p>
+    <div class="row">
+      <button class="btn primary" type="button" data-go="acc">Look up an accession</button>
+      <button class="btn" type="button" data-go="paste">Paste a sequence</button>
+      <button class="btn" type="button" data-go="file">Upload a file</button>
+    </div></div>`;
+  wireGo();
+}
+function wireGo(){$("#results").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{selectTab(b.dataset.go);const t={acc:"#acc",paste:"#pasteBox",file:"#drop",upaste:"#uPaste",ufile:"#uDrop",uacc:"#uAcc"}[b.dataset.go];$(t).focus();$(t).scrollIntoView({behavior:"smooth",block:"center"})}))}
+function emptyStateU(){
+  const rows=[0,1,2,3,4].map(k=>{const y=22+k*16;let marks="";for(const x of [40+k*13,75+k*7,170+k*11,205-k*5,258+k*9,330-k*6,352+k*4])if((x<110||x>150)&&(x<268||x>310))marks+=`<rect x="${x}" y="${y-3}" width="4" height="6" rx="1" fill="var(--warn)" opacity=".8"/>`;return `<line x1="20" y1="${y}" x2="400" y2="${y}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${marks}`}).join("");
+  $("#results").innerHTML=`<div class="empty">
+    <svg viewBox="0 0 420 130" aria-hidden="true">
+      <rect x="106" y="10" width="48" height="90" rx="6" fill="var(--leaf)" opacity=".16"/><rect x="264" y="10" width="48" height="90" rx="6" fill="var(--leaf)" opacity=".16"/>
+      ${rows}
+      <g class="arrowF"><path d="M108 108h36l8 5-8 5h-36z" fill="var(--fwd)"/></g>
+      <g class="arrowR"><path d="M310 108h-36l-8 5 8 5h36z" fill="var(--rev)"/></g>
+    </svg>
+    <h2>No sequence set loaded yet</h2>
+    <p>Add two or more sequences of the same gene or region from different strains, species or isolates. Aligned or unaligned both work. The tool finds the conserved regions and designs degenerate primers that amplify as many of them as possible.</p>
+    <div class="row">
+      <button class="btn primary" type="button" data-go="upaste">Paste sequences</button>
+      <button class="btn" type="button" data-go="ufile">Upload an alignment</button>
+      <button class="btn" type="button" data-go="uacc">Fetch accessions</button>
+    </div></div>`;
+  wireGo();
+}
+
+function clearAll(){
+  S.recs=[];S.cur=0;S.source="";S.res=null;
+  $("#tplBar").hidden=true;$("#tplBar").innerHTML="";$("#cdsHint").hidden=true;
+  $("#trFrom").value="";$("#trTo").value="";
+  ["#accMsg","#pasteMsg","#fileMsg"].forEach(m=>setMsg(m,""));
+  $("#runBtn").disabled=true;$("#runBtn").title="Load a template first";
+  $("#fileLoaded").hidden=true;$("#fileLoaded").innerHTML="";
+  updClr();if(S.mode==="single"){setStep(0);emptyState()}else updRun();
+}
+function updClr(){const has=S.recs.length>0||$("#pasteBox").value.trim().length>0;document.querySelectorAll(".clrSeq").forEach(b=>b.disabled=!has)}
+function clearSequence(){
+  clearAll();
+  $("#pasteBox").value="";$("#acc").value="";$("#accFrom").value="";$("#accTo").value="";
+  updClr();toast("Sequence cleared");
+}
+
+function loadRecords(recs,source){
+  recs=recs.filter(r=>r.seq&&r.seq.length);
+  if(!recs.length)throw new Error("No sequence was found.");
+  if(recs.every(r=>r.seq.length<60))throw new Error("The sequence is only "+recs[0].seq.length+" bp. At least ~60 bp is needed to fit two primers and a product.");
+  S.recs=recs;S.cur=0;S.source=source;
+  $("#trFrom").value="";$("#trTo").value="";
+  $("#runBtn").disabled=false;$("#runBtn").title="";
+  renderTpl();updClr();run();
+}
+
+function renderTpl(){
+  const r=curRec();if(!r){$("#tplBar").hidden=true;return}
+  $("#tplBar").hidden=false;
+  const gc=gcCount(r.seq)/r.seq.length*100;
+  const amb=(r.seq.match(/[^ACGT]/g)||[]).length;
+  let sel="";
+  if(S.recs.length>1)sel=`<label class="f" style="flex:1 1 220px">Record (${S.recs.length} in file)<select id="recSel">${S.recs.map((x,i)=>`<option value="${i}"${i===S.cur?" selected":""}>${esc(x.name)} · ${nf.format(x.seq.length)} bp</option>`).join("")}</select></label>`;
+  $("#tplBar").innerHTML=`<div class="name">${esc(r.name)}<small>${esc(r.desc||S.source)}</small></div>
+    <div class="kv"><b>${nf.format(r.seq.length)}</b><span>bp</span></div>
+    <div class="kv"><b>${fmt(gc)}%</b><span>GC</span></div>
+    ${amb?`<div class="kv"><b>${nf.format(amb)}</b><span>ambiguous</span></div>`:""}
+    ${r.cds.length?`<div class="kv"><b>${r.cds.length}</b><span>CDS</span></div>`:""}${sel}
+    <button class="btn small ghost" id="clearBtn" type="button">Clear</button>`;
+  $("#clearBtn").addEventListener("click",clearSequence);
+  if($("#recSel"))$("#recSel").addEventListener("change",e=>{S.cur=+e.target.value;renderTpl();run()});
+  const h=$("#cdsHint");
+  if(r.cds.length){
+    const c=r.cds[0];
+    const whole=(c.end-c.start+1)+2*(+$("#lMax").value)+20<=(+$("#pMax").value);
+    h.hidden=false;h.innerHTML=`CDS ${esc(c.label)}: ${nf.format(c.start)}–${nf.format(c.end)}${c.complement?" (complement)":""}. <button class="btn small" id="useCds" type="button">${whole?"Amplify the whole CDS":"Center the amplicon in the CDS"}</button>`;
+    $("#useCds").addEventListener("click",()=>{
+      if(whole){$("#trFrom").value=c.start;$("#trTo").value=c.end}
+      else{const mid=Math.round((c.start+c.end)/2);$("#trFrom").value=mid-20;$("#trTo").value=mid+20}
+      toast(whole?"Target set to the whole CDS":"Target set to the middle of the CDS");run();
+    });
+  }else h.hidden=true;
+  setStep(1);
+}
+
+function params(){
+  const g=id=>parseFloat($("#"+id).value);
+  const P={};for(const f of FIELDS)P[f]=g(f);for(const k in CHEM)P[k]=g(k);
+  P.trFrom=parseInt($("#trFrom").value)||0;P.trTo=parseInt($("#trTo").value)||0;
+  const errs=[];
+  if(!(P.pMin<=P.pOpt&&P.pOpt<=P.pMax))errs.push("product size min ≤ optimum ≤ max");
+  if(!(P.lMin<=P.lOpt&&P.lOpt<=P.lMax&&P.lMin>=12&&P.lMax<=40))errs.push("primer length between 12 and 40 nt, min ≤ optimum ≤ max");
+  if(!(P.tMin<=P.tOpt&&P.tOpt<=P.tMax))errs.push("Tm min ≤ optimum ≤ max");
+  if(!(P.gMin<P.gMax))errs.push("GC min below GC max");
+  for(const k in CHEM)if(!(P[k]>=0))errs.push("a valid "+k+" value");
+  if(errs.length)throw new Error("Check the design conditions: "+errs.join("; ")+".");
+  return P;
+}
+
+const baseHTML=s=>s.split("").map(c=>`<span class="b${c}">${c}</span>`).join("");
+const grade=sc=>sc>=85?["Excellent","g-ex",5,"var(--ok)"]:sc>=70?["Good","g-go",4,"var(--good)"]:sc>=55?["Fair","g-fa",3,"var(--warn)"]:sc>=40?["Poor","g-po",2,"var(--bad)"]:["Poor","g-po",1,"var(--bad)"];
+
+function run(){
+  if(S.mode==="uni")return runUni();
+  const r=curRec();if(!r){emptyState();return}
+  let P;try{P=params()}catch(e){$("#results").innerHTML=`<p class="msg err">${e.message}</p>`;return}
+  if(r.seq.length>150000){$("#results").innerHTML=`<p class="msg err">This template is ${nf.format(r.seq.length)} bp. Trim it to 150 kb or less before designing.</p>`;return}
+  $("#runBtn").disabled=true;setStep(2);
+  $("#results").innerHTML=`<div class="loading"><span class="spin"></span><span class="busy">Scanning ${nf.format(r.seq.length)} bp on both strands…</span></div>`;
+  setTimeout(()=>{
+    let res;try{res=design(r.seq,P)}catch(e){res={pairs:[],err:e.message}}
+    $("#runBtn").disabled=false;
+    renderResults(res,P,r);
+  },40);
+}
+
+function renderResults(res,P,r){
+  const out=$("#results");
+  if(!res.pairs.length){
+    S.res=null;setStep(2);
+    out.innerHTML=`<p class="msg err">${res.err?esc(res.err):"No primer pair fits these conditions, even after relaxing Tm, GC and product size. Widen the product size range, lower the minimum Tm, or remove the target region."}</p>`;return;
+  }
+  S.res={res,P,r};S.sel=0;setStep(3);
+  const rel=res.relax?`<p class="msg info">No pair met the strict conditions, so limits were relaxed (${res.relax===1?"Tm ±3 °C, GC ±10%":"Tm ±6 °C, GC ±20%, product size ±30%"}). Scores include a penalty for this.</p>`:"";
+  const tr=P.trFrom&&P.trTo?` · target ${nf.format(P.trFrom)}–${nf.format(P.trTo)}`:"";
+  out.innerHTML=`
+  <div class="res-head"><div><h2>Top ${res.pairs.length} primer pairs</h2>
+    <p>Ranked by score · ${nf.format(res.tested)} valid pairs compared${tr} · click a pair to see its details</p></div>
+    <div class="row"><button class="btn small" id="cpTsv">Copy table</button><button class="btn small" id="cpFa">Copy FASTA</button>
+    <a class="btn small" href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener">Primer-BLAST ↗</a></div></div>
+  ${rel}
+  <div class="overview">
+    <div class="fig" style="padding:0"><h3 style="padding:14px 14px 0">Ranking <span>score / 100</span></h3><div class="ranklist">${res.pairs.map((q,i)=>rankItem(q,i)).join("")}</div></div>
+    <div class="figs">
+      <div class="fig"><h3>Amplicon map <span>${nf.format(r.seq.length)} bp</span></h3><div class="svgx">${mapSVG(res.pairs,r.seq.length,P)}</div>
+        <div class="legend"><span><i style="background:var(--fwd)"></i>Forward</span><span><i style="background:var(--rev)"></i>Reverse</span>${tr?`<span><i style="background:var(--accent);opacity:.25"></i>Target</span>`:""}</div></div>
+      <div class="fig"><h3>Expected bands <span>2% agarose</span></h3>${gelSVG(res.pairs)}</div>
+    </div>
+  </div>
+  <div class="fig viewer"><h3 id="vwH"></h3><div class="sv" id="sv"></div>
+    <div class="legend"><span><i style="background:var(--fwd)"></i>Forward primer site</span><span><i style="background:var(--rev)"></i>Reverse primer site (binds the bottom strand)</span><span>Faded: flanking sequence</span></div></div>
+  <div class="cards">${res.pairs.map((q,i)=>card(q,i)).join("")}</div>`;
+  $("#cpTsv").addEventListener("click",()=>copy(tsv(res.pairs,r),"Table copied. Paste into Excel or Sheets."));
+  $("#cpFa").addEventListener("click",()=>copy(res.pairs.map((q,i)=>`>${r.name}_P${i+1}_F\n${q.l.seq}\n>${r.name}_P${i+1}_R\n${q.r.seq}`).join("\n"),"FASTA copied"));
+  out.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();copy(b.dataset.copy,"Copied "+b.dataset.what)}));
+  out.querySelectorAll(".ri").forEach(b=>b.addEventListener("click",()=>select(+b.dataset.i,true)));
+  out.querySelectorAll(".mrow,.lane[data-i]").forEach(g=>g.addEventListener("click",()=>select(+g.dataset.i,true)));
+  out.querySelectorAll(".rank").forEach(b=>b.addEventListener("click",()=>select(+b.dataset.i,false)));
+  select(0,false);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    out.querySelectorAll(".fgc").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
+    out.querySelectorAll(".ri .bar i").forEach(b=>b.style.transform=`scaleX(${b.dataset.w})`);
+  }));
+}
+
+function select(i,scroll){
+  S.sel=i;const {res,r}=S.res;const q=res.pairs[i];
+  document.querySelectorAll(".ri,.card,.mrow,.lane[data-i]").forEach(el=>el.classList.toggle("sel",+el.dataset.i===i));
+  if(S.res.uni){
+    const a=S.res.aln;
+    $("#vwH").innerHTML=`Pair #${i+1} binding sites across ${nf.format(a.names.length)} sequences <span>identical patterns grouped · ${Math.round(q.cov*100)}% amplified</span>`;
+    $("#sv").innerHTML=siteView(q,a,S.res.U);
+  }else{
+  $("#vwH").innerHTML=`Pair #${i+1} on the template <span>${nf.format(q.l.start+1)}–${nf.format(q.r.end+1)} · ${nf.format(q.size)} bp product</span>`;
+  $("#sv").innerHTML=seqView(q,r.seq);
+  }
+  if(scroll){const c=document.querySelector(`.card[data-i="${i}"]`);c&&c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"})}
+}
+
+function seqView(q,T){
+  const a=Math.max(0,q.l.start-30),b=Math.min(T.length-1,q.r.end+30),W=60;
+  const cls=i=>i>=q.l.start&&i<=q.l.end?"sf":i>=q.r.start&&i<=q.r.end?"sr":(i<q.l.start||i>q.r.end)?"so":"";
+  let html="";
+  for(let ln=a;ln<=b;ln+=W){
+    let line="",cur=null,buf="";
+    const flush=()=>{if(buf)line+=cur?`<span class="${cur}">${buf}</span>`:buf;buf=""};
+    for(let i=ln;i<Math.min(ln+W,b+1);i++){
+      const c=cls(i);if(c!==cur){flush();cur=c}
+      buf+=T[i];if((i-ln)%10===9&&i<Math.min(ln+W,b+1)-1)buf+=" ";
+    }
+    flush();
+    html+=`<div class="sl"><span class="sn">${nf.format(ln+1)}</span><span>${line}</span></div>`;
+  }
+  return html;
+}
+
+function rankItem(q,i){
+  const [g,cls,,col]=grade(q.score);
+  return `<button class="ri" type="button" data-i="${i}"><span class="rn">${i+1}</span>
+    <span class="bar"><i data-w="${q.score/100}" style="background:${col};transform:scaleX(0)"></i></span><span class="scv">${q.score}</span>
+    <span class="meta"><span class="pill ${cls}" style="padding:1px 6px;font-size:9.5px">${g}</span><span>Product <b>${nf.format(q.size)} bp</b></span>${q.cov!==undefined?`<span>Covers <b>${Math.round(q.cov*100)}%</b></span>`:`<span>Ta <b>${fmt(q.ta)}°</b></span>`}</span></button>`;
+}
+function primRow(lab,p,dir){
+  const pos=`${nf.format(p.start+1)}–${nf.format(p.end+1)}`;
+  const m=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="prim ${dir==="R"?"r":"f"}"><span class="lab">${lab}</span>
+    <div class="seq"><span class="p5">5′ </span>${baseHTML(p.seq)}<span class="p3"> 3′</span></div>
+    <button class="btn small" data-copy="${p.seq}" data-what="${lab.toLowerCase()} primer">Copy</button>
+    <div class="metrics">${m("Length",p.len+" nt")}${m("Tm",fmt(p.tm)+" °C")}${m("GC",fmt(p.gc)+"%")}${m("Position",pos+(dir==="R"?" −":" +"))}${m("3′ end ΔG",fmt(p.stab))}${m("Hairpin ΔG",fmt(p.hp))}${m("Self-dimer ΔG",fmt(p.sd))}</div></div>`;
+}
+function card(q,i){
+  const [g,cls,st,col]=grade(q.score);
+  const C=2*Math.PI*27;
+  const warns=[...q.l.warn.map(w=>"Fwd: "+w),...q.r.warn.map(w=>"Rev: "+w),...q.warn];
+  const chips=warns.length?warns.map(w=>`<span class="chip">${esc(w)}</span>`).join(""):`<span class="chip okc">No structural or specificity flags</span>`;
+  const m=(k,v,key)=>`<div${key?' class="key"':""}><span>${k}</span><b>${v}</b></div>`;
+  return `<article class="card" data-i="${i}">
+    <div class="rank" data-i="${i}" title="Show this pair on the map"><span class="lbl">Pair ${i+1}</span>
+      <div class="ring"><svg viewBox="0 0 66 66"><circle class="bgc" cx="33" cy="33" r="27"/><circle class="fgc" cx="33" cy="33" r="27" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-q.score/100)}"/></svg><b>${q.score}</b></div>
+      <span class="pill ${cls}">${g}</span><span class="stars" aria-label="${st} of 5 stars">${"★".repeat(st)}${"☆".repeat(5-st)}</span></div>
+    <div class="body">
+      ${primRow("Forward",q.l,"F")}
+      ${primRow("Reverse",q.r,"R")}
+      <div class="pairbar">${m("Annealing Ta",fmt(q.ta)+" °C",1)}${m("Product",nf.format(q.size)+" bp",1)}${m("ΔTm",fmt(q.dT)+" °C")}${m("Product GC",fmt(q.prodGC)+"%")}${m("Product Tm",fmt(q.prodTm)+" °C")}${m("Cross-dimer ΔG",fmt(q.cd))}</div>
+      <div class="foot"><div class="chips">${chips}</div><button class="btn small" data-copy="${esc(pairText(q,i))}" data-what="pair ${i+1}">Copy pair</button></div>
+    </div></article>`;
+}
+function geneName(){const r=curRec();if(!r)return "Primer";const g=r.cds[0]&&r.cds[0].label!=="CDS"?r.cds[0].label:"";return g?`${g} (${r.name})`:r.name}
+function pairText(q,i){
+  const g=geneName();
+  return `${g} | Pair ${i+1} | ${q.size} bp product | Ta ${fmt(q.ta)} °C\nForward: 5'-${q.l.seq}-3' (${q.l.len} nt, Tm ${fmt(q.l.tm)} °C, GC ${fmt(q.l.gc)}%)\nReverse: 5'-${q.r.seq}-3' (${q.r.len} nt, Tm ${fmt(q.r.tm)} °C, GC ${fmt(q.r.gc)}%)`;
+}
+function tsv(pairs,r){
+  const h=["Rank","Score","Rating","Forward 5'-3'","F length","F Tm","F GC%","F start","Reverse 5'-3'","R length","R Tm","R GC%","R start","Ta","Product bp","Template"];
+  return [h.join("\t"),...pairs.map((q,i)=>[i+1,q.score,grade(q.score)[0],q.l.seq,q.l.len,fmt(q.l.tm),fmt(q.l.gc),q.l.start+1,q.r.seq,q.r.len,fmt(q.r.tm),fmt(q.r.gc),q.r.end+1,fmt(q.ta),q.size,r.name].join("\t"))].join("\n");
+}
+function mapSVG(pairs,L,P,cons){
+  const W=1000,x0=24,x1=W-24,row=28,ch=cons?84:0,top=48+ch,H=top+pairs.length*row+8;
+  const X=p=>x0+(p/(L-1||1))*(x1-x0);
+  const step=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].find(s=>L/s<=10)||100000;
+  let ticks="";for(let t=0;t<=L;t+=step){ticks+=`<line x1="${X(t)}" x2="${X(t)}" y1="24" y2="32" stroke="var(--muted)"/><text x="${X(t)}" y="17" font-size="13" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)">${t===0?1:nf.format(t)}</text>`}
+  let tgt="";if(P.trFrom&&P.trTo)tgt=`<rect x="${X(P.trFrom-1)}" y="24" width="${Math.max(3,X(P.trTo-1)-X(P.trFrom-1))}" height="${H-24}" fill="var(--accent)" opacity=".12"/>`;
+  let consG="";
+  if(cons){
+    const y0=46,y1=46+ch-14,Y=v=>y1-(Math.max(0.5,v)-0.5)/0.5*(y1-y0),bins=Math.min(L,400);
+    let d=`M${x0} ${y1}`;
+    for(let b=0;b<bins;b++){const a0=Math.floor(b*L/bins),a1=Math.max(a0+1,Math.floor((b+1)*L/bins));let sm=0;for(let i=a0;i<a1;i++)sm+=cons[i];d+=`L${(X(a0)+X(a1-1))/2} ${Y(sm/(a1-a0))}`}
+    d+=`L${x1} ${y1}Z`;
+    consG=`<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="var(--line)" stroke-dasharray="3 4"/><line x1="${x0}" x2="${x1}" y1="${(y0+y1)/2}" y2="${(y0+y1)/2}" stroke="var(--line)" stroke-dasharray="3 4"/>
+      ${pairs.map((q,i)=>`<rect x="${X(q.l.start)}" y="${y0}" width="${Math.max(3,X(q.l.end)-X(q.l.start))}" height="${y1-y0}" fill="var(--fwd)" opacity=".22"/><rect x="${X(q.r.start)}" y="${y0}" width="${Math.max(3,X(q.r.end)-X(q.r.start))}" height="${y1-y0}" fill="var(--rev)" opacity=".22"/>`).join("")}
+      <path d="${d}" fill="var(--accent)" fill-opacity=".2" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round"/>
+      <text x="${x0+4}" y="${y0+12}" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">100% identity</text><text x="${x0+4}" y="${(y0+y1)/2+12}" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">75%</text><text x="${x0+4}" y="${y1-3}" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">≤50%</text>`;
+  }
+  let cds="";const r=cons?null:curRec();if(r&&r.cds[0]){const c=r.cds[0];cds=`<rect x="${X(c.start-1)}" y="33" width="${Math.max(2,X(c.end-1)-X(c.start-1))}" height="6" rx="2" fill="var(--leaf)" opacity=".7"><title>CDS ${esc(c.label)}</title></rect>`}
+  const rows=pairs.map((q,i)=>{const y=top+i*row+12,a=X(q.l.start),b=X(q.r.end),fa=Math.max(X(q.l.end),a+10),rb=Math.min(X(q.r.start),b-10);
+    const right=b+44<W;
+    return `<g class="mrow" data-i="${i}"><rect x="0" y="${y-13}" width="${W}" height="${row-2}" fill="transparent"/>
+    <line class="trk" x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M${a} ${y-5}H${fa}l7 5-7 5H${a}z" fill="var(--fwd)"/><path d="M${b} ${y-5}H${rb}l-7 5 7 5H${b}z" fill="var(--rev)"/>
+    <text x="${right?b+10:a-10}" y="${y+4.5}" font-size="13" fill="var(--ink)" font-family="var(--sans)" text-anchor="${right?"start":"end"}">#${i+1}</text>
+    <title>Pair ${i+1}: ${nf.format(q.l.start+1)}–${nf.format(q.r.end+1)}, ${nf.format(q.size)} bp</title></g>`}).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Positions of the primer pairs on the template" style="min-width:520px"><line x1="${x0}" x2="${x1}" y1="36" y2="36" stroke="var(--ink)" stroke-width="2"/>${ticks}${tgt}${consG}${cds}${rows}</svg>`;
+}
+function gelSVG(pairs){
+  const ladder=[100,200,300,400,500,600,700,800,900,1000,1500,2000,3000];
+  const W=220,H=290,top=30,bot=H-14,lw=26,gap=6,x0=12;
+  const lo=Math.log10(70),hi=Math.log10(3500);
+  const Y=bp=>top+(hi-Math.log10(Math.min(3400,Math.max(75,bp))))/(hi-lo)*(bot-top);
+  let g=`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="var(--gel)"/>`;
+  ["L",...pairs.map((_,i)=>String(i+1))].forEach((ln,k)=>{const x=x0+k*(lw+gap);
+    let inner=`<rect class="well" x="${x}" y="${top-12}" width="${lw}" height="5" rx="1" fill="var(--gel-text)" opacity=".35"/><text x="${x+lw/2}" y="${top-17}" font-size="10" text-anchor="middle" fill="var(--gel-text)" font-family="var(--sans)">${ln}</text>`;
+    if(k===0){ladder.forEach(bp=>{inner+=`<rect x="${x+2}" y="${Y(bp)-1.5}" width="${lw-4}" height="${bp===500||bp===1000?4:3}" rx="1.5" fill="var(--ladder)" opacity="${bp===500||bp===1000?1:.8}"/>`});g+=`<g>${inner}</g>`}
+    else{const q=pairs[k-1];inner+=`<rect x="${x}" y="${top-14}" width="${lw}" height="${bot-top+16}" fill="transparent"/><rect class="gb" x="${x+2}" y="${Y(q.size)-2.5}" width="${lw-4}" height="5" rx="2" fill="var(--gelband)"/><title>Pair ${k}: ${nf.format(q.size)} bp</title>`;g+=`<g class="lane" data-i="${k-1}">${inner}</g>`}
+  });
+  const lx=x0+(pairs.length+1)*(lw+gap)+2;
+  [100,300,500,1000,2000,3000].forEach(bp=>{g+=`<text x="${lx}" y="${Y(bp)+3.5}" font-size="9.5" fill="var(--gel-text)" font-family="var(--mono)">${bp>=1000?bp/1000+" kb":bp}</text>`});
+  return `<svg class="gelsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Simulated agarose gel with expected product sizes next to a 100 bp ladder">${g}</svg><p class="hint">L: 100 bp ladder. Lanes 1–5: products in rank order.</p>`;
+}
+
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
+function copy(text,msg){
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg)}catch(e){toast("Select the text and copy it manually")}ta.remove()};
+  try{navigator.clipboard.writeText(text).then(()=>toast(msg),fallback)}catch(e){fallback()}
+}
+
+/* ---------- universal: UI ---------- */
+function uparams(){
+  const U={thr:parseFloat($("#uThr").value)/100,maxDeg:parseInt($("#uDeg").value),mm:parseInt($("#uMm").value),c3:parseInt($("#uC3").value)};
+  if(!(U.thr>0&&U.thr<=0.5))throw new Error("Set “Include variants seen in at least” between 1 and 50%.");
+  if(U.c3>=+$("#lMin").value)throw new Error("The conserved 3′ end must be shorter than the minimum primer length.");
+  return U;
+}
+function setUMsg(id,html,kind){setMsg(id,html,kind)}
+function updUClr(){const has=!!S.aln||!!S.useqs||$("#uPaste").value.trim().length>0||$("#uAcc").value.trim().length>0;document.querySelectorAll(".uClr").forEach(b=>b.disabled=!has)}
+function clearUni(quiet){
+  S.aln=null;S.useqs=null;S.uSource="";S.alnJob++;
+  $("#uPaste").value="";$("#uAcc").value="";$("#uFileLoaded").hidden=true;$("#uFileLoaded").innerHTML="";
+  ["#uPasteMsg","#uFileMsg","#uAccMsg"].forEach(m=>setMsg(m,""));
+  $("#trFrom").value="";$("#trTo").value="";
+  updUClr();
+  if(S.mode==="uni"){$("#tplBar").hidden=true;$("#tplBar").innerHTML="";updRun();setStep(0);emptyState()}
+  if(!quiet)toast("Sequences cleared");
+}
+async function loadUni(seqs,source,refIdx,msgId){
+  const job=++S.alnJob;
+  const out=$("#results");
+  out.innerHTML=`<div class="loading"><span class="busy"><span class="spin"></span><span id="alnTxt">Preparing ${nf.format(seqs.length)} sequences…</span></span><div class="pbar"><i id="alnBar"></i></div></div>`;
+  setStep(1);
+  try{
+    const aln=await buildAlignment(seqs,refIdx,(k,n)=>{if(job!==S.alnJob)return;const t=$("#alnTxt"),b=$("#alnBar");if(t)t.textContent=`Aligning sequence ${k} of ${n}…`;if(b)b.style.width=(k/n*100)+"%"});
+    if(job!==S.alnJob)return;
+    S.aln=aln;S.useqs=seqs;S.uSource=source;
+    if(msgId)setMsg(msgId,"");
+    $("#trFrom").value="";$("#trTo").value="";
+    renderAlnBar();updRun();updUClr();runUni();
+  }catch(e){
+    if(job!==S.alnJob)return;
+    if(msgId)setMsg(msgId,e.message||"Could not align these sequences.");
+    if(S.aln){renderAlnBar();runUni()}else emptyState();
+  }
+}
+function renderAlnBar(){
+  const a=S.aln,bar=$("#tplBar");if(!a){bar.hidden=true;return}
+  bar.hidden=false;
+  const N=a.names.length,st=a.stats,name=$("#uName").value.trim()||"Sequence set";
+  const flips=a.flipped.filter(Boolean).length;
+  const poor=a.idents?a.idents.filter(x=>x<0.7).length:0;
+  const how=a.aligned?`Pre-aligned input${a.dropped?` · ${nf.format(a.dropped)} gap-rich columns left out`:""}`:`Aligned to reference ${esc(a.names[a.refIdx])}`;
+  const sel=a.aligned?"":`<label class="f" style="flex:1 1 200px">Reference sequence<select id="refSel">${a.names.map((n,i)=>`<option value="${i}"${i===a.refIdx?" selected":""}>${esc(n)} · ${nf.format(S.useqs[i].seq.replace(/-/g,"").length)} bp</option>`).join("")}</select></label>`;
+  bar.innerHTML=`<div class="name">${esc(name)}<small>${esc(S.uSource)} · ${how}</small></div>
+    <div class="kv"><b>${nf.format(N)}</b><span>sequences</span></div>
+    <div class="kv"><b>${nf.format(a.L)}</b><span>consensus bp</span></div>
+    <div class="kv"><b>${fmt(st.meanId*100)}%</b><span>mean identity</span></div>
+    <div class="kv"><b>${fmt(st.fullCons/a.L*100,0)}%</b><span>identical columns</span></div>
+    ${flips?`<div class="kv"><b>${flips}</b><span>reverse-complemented</span></div>`:""}
+    ${poor?`<div class="kv" title="These align with less than 70% identity and may be a different gene or region"><b style="color:var(--bad)">${poor}</b><span>poorly aligned</span></div>`:""}
+    ${sel}<button class="btn small ghost" id="clearBtn" type="button">Clear</button>`;
+  $("#clearBtn").addEventListener("click",()=>clearUni());
+  if($("#refSel"))$("#refSel").addEventListener("change",e=>loadUni(S.useqs,S.uSource,+e.target.value,null));
+  $("#cdsHint").hidden=true;
+  setStep(1);
+}
+function runUni(){
+  const a=S.aln;if(!a){emptyState();return}
+  let P,U;try{P=params();U=uparams()}catch(e){$("#results").innerHTML=`<p class="msg err">${e.message}</p>`;return}
+  $("#runBtn").disabled=true;setStep(2);
+  $("#results").innerHTML=`<div class="loading"><span class="spin"></span><span class="busy">Scanning ${nf.format(a.L)} alignment columns across ${nf.format(a.names.length)} sequences…</span></div>`;
+  setTimeout(()=>{
+    let res;try{res=designUni(a,P,U)}catch(e){res={pairs:[],err:e.message}}
+    $("#runBtn").disabled=false;
+    renderResultsU(res,P,U,a);
+  },40);
+}
+function renderResultsU(res,P,U,a){
+  const out=$("#results"),N=a.names.length;
+  if(!res.pairs.length){
+    S.res=null;setStep(2);
+    out.innerHTML=`<p class="msg err">${res.err?esc(res.err):"No universal primer pair fits these conditions. Try a higher maximum degeneracy, a shorter conserved 3′ end, a wider product size range, or a lower minimum Tm."}</p>`;return;
+  }
+  S.res={res,P,U,aln:a,uni:true};S.sel=0;setStep(3);
+  const rel=res.relax?`<p class="msg info">No pair met the strict conditions, so limits were relaxed (${res.relax===1?"Tm ±3 °C, GC ±10%":"Tm ±6 °C, GC ±20%, product size ±30%"}). Scores include a penalty for this.</p>`:"";
+  const tr=P.trFrom&&P.trTo?` · target ${nf.format(P.trFrom)}–${nf.format(P.trTo)}`:"";
+  const nm=($("#uName").value.trim()||"universal").replace(/\s+/g,"_");
+  out.innerHTML=`
+  <div class="res-head"><div><h2>Top ${res.pairs.length} universal primer pairs</h2>
+    <p>Ranked by primer quality and coverage across ${nf.format(N)} sequences · ${nf.format(res.tested)} valid pairs compared${tr} · click a pair to see its details</p></div>
+    <div class="row"><button class="btn small" id="cpTsv">Copy table</button><button class="btn small" id="cpFa">Copy FASTA</button>
+    <a class="btn small" href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener">Primer-BLAST ↗</a></div></div>
+  ${rel}
+  <div class="overview">
+    <div class="fig" style="padding:0"><h3 style="padding:14px 14px 0">Ranking <span>score / 100</span></h3><div class="ranklist">${res.pairs.map((q,i)=>rankItem(q,i)).join("")}</div></div>
+    <div class="figs">
+      <div class="fig"><h3>Conservation and primer sites <span>${nf.format(a.L)} consensus bp</span></h3><div class="svgx">${mapSVG(res.pairs,a.L,P,a.stats.ident)}</div>
+        <div class="legend"><span><i style="background:var(--accent);opacity:.35"></i>Identity across sequences</span><span><i style="background:var(--fwd)"></i>Forward</span><span><i style="background:var(--rev)"></i>Reverse</span>${tr?`<span><i style="background:var(--accent);opacity:.25"></i>Target</span>`:""}</div></div>
+      <div class="fig"><h3>Expected bands <span>2% agarose</span></h3>${gelSVG(res.pairs)}</div>
+    </div>
+  </div>
+  <div class="fig viewer"><h3 id="vwH"></h3><div id="sv"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Perfect match</span><span><i style="background:var(--good)"></i>Tolerated mismatch</span><span><i style="background:var(--bad)"></i>Not amplified</span><span><i style="background:var(--line)"></i>No sequence at site</span><span>· matches the primer · <b style="color:var(--bad)">A</b> mismatch · <b style="color:var(--bad)">-</b> deletion · <u style="text-decoration:underline wavy var(--bad)">x</u> insertion after base</span></div></div>
+  <div class="cards">${res.pairs.map((q,i)=>cardU(q,i,a)).join("")}</div>`;
+  $("#cpTsv").addEventListener("click",()=>copy(tsvU(res.pairs),"Table copied. Paste into Excel or Sheets."));
+  $("#cpFa").addEventListener("click",()=>copy(res.pairs.map((q,i)=>`>${nm}_U${i+1}_F\n${q.l.iupac}\n>${nm}_U${i+1}_R\n${q.r.iupac}`).join("\n"),"FASTA copied"));
+  wireResults(out);
+}
+function wireResults(out){
+  out.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();copy(b.dataset.copy,"Copied "+b.dataset.what)}));
+  out.querySelectorAll(".ri").forEach(b=>b.addEventListener("click",()=>select(+b.dataset.i,true)));
+  out.querySelectorAll(".mrow,.lane[data-i]").forEach(g=>g.addEventListener("click",()=>select(+g.dataset.i,true)));
+  out.querySelectorAll(".rank").forEach(b=>b.addEventListener("click",()=>select(+b.dataset.i,false)));
+  select(0,false);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    out.querySelectorAll(".fgc").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
+    out.querySelectorAll(".ri .bar i").forEach(b=>b.style.transform=`scaleX(${b.dataset.w})`);
+    out.querySelectorAll(".cov i[data-w]").forEach(b=>b.style.width=b.dataset.w);
+  }));
+}
+const degHTML=s=>s.split("").map(c=>"ACGT".includes(c)?`<span class="b${c}">${c}</span>`:`<span class="bdeg" title="${c} = ${[..."ACGT"].filter((b,i)=>IUPAC2MASK[c]>>i&1).join("/")}">${c}</span>`).join("");
+function pairCounts(q,N){let perf=0,tol=0,miss=0,nd=0;for(let k=0;k<N;k++){const a=q.l.cls[k],b=q.r.cls[k];if(!a||!b)nd++;else if(a===3&&b===3)perf++;else if(a>=2&&b>=2)tol++;else miss++}return {perf,tol,miss,nd}}
+function primRowU(lab,p,dir,N){
+  const pos=`${nf.format(p.start+1)}–${nf.format(p.end+1)}`;
+  const m=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  const tmv=Math.abs(p.tmMax-p.tmMin)<0.05?fmt(p.tmMin)+" °C":`${fmt(p.tmMin)}–${fmt(p.tmMax)} °C`;
+  return `<div class="prim ${dir==="R"?"r":"f"}"><span class="lab">${lab}</span>
+    <div class="seq"><span class="p5">5′ </span>${degHTML(p.iupac)}<span class="p3"> 3′</span></div>
+    <button class="btn small" data-copy="${p.iupac}" data-what="${lab.toLowerCase()} primer">Copy</button>
+    <div class="metrics">${m("Length",p.len+" nt")}${m("Tm",tmv)}${m("GC",fmt(p.gc)+"%")}${m("Degeneracy",p.deg+"×")}${m("Coverage",Math.round(p.cov*100)+"%")}${m("Perfect match",Math.round(p.perf*100)+"%")}${m("Position",pos+(dir==="R"?" −":" +"))}${m("Hairpin ΔG",fmt(p.hp))}${m("Self-dimer ΔG",fmt(p.sd))}</div></div>`;
+}
+function cardU(q,i,a){
+  const N=a.names.length,[g,cls,st,col]=grade(q.score),C=2*Math.PI*27;
+  const warns=[...q.l.warn.map(w=>"Fwd: "+w),...q.r.warn.map(w=>"Rev: "+w),...q.warn];
+  const chips=warns.length?warns.map(w=>`<span class="chip">${esc(w)}</span>`).join(""):`<span class="chip okc">No structural or coverage flags</span>`;
+  const m=(k,v,key)=>`<div${key?' class="key"':""}><span>${k}</span><b>${v}</b></div>`;
+  const c=pairCounts(q,N),pc=x=>(x/N*100).toFixed(2)+"%";
+  const size=q.sMin===q.sMax?nf.format(q.size)+" bp":`${nf.format(q.sMin)}–${nf.format(q.sMax)} bp`;
+  return `<article class="card" data-i="${i}">
+    <div class="rank" data-i="${i}" title="Show this pair's binding sites"><span class="lbl">Pair ${i+1}</span>
+      <div class="ring"><svg viewBox="0 0 66 66"><circle class="bgc" cx="33" cy="33" r="27"/><circle class="fgc" cx="33" cy="33" r="27" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-q.score/100)}"/></svg><b>${q.score}</b></div>
+      <span class="pill ${cls}">${g}</span><span class="stars" aria-label="${st} of 5 stars">${"★".repeat(st)}${"☆".repeat(5-st)}</span></div>
+    <div class="body">
+      ${primRowU("Forward",q.l,"F",N)}
+      ${primRowU("Reverse",q.r,"R",N)}
+      <div class="covwrap"><div class="covt"><b>Amplifies ${nf.format(c.perf+c.tol)} of ${nf.format(c.perf+c.tol+c.miss)} sequences</b><span>${nf.format(c.perf)} perfect · ${nf.format(c.tol)} with tolerated mismatches · ${nf.format(c.miss)} missed${c.nd?` · ${nf.format(c.nd)} without sequence at a site`:""}</span></div>
+        <div class="cov" role="img" aria-label="Coverage breakdown"><i data-w="${pc(c.perf)}" style="background:var(--ok)"></i><i data-w="${pc(c.tol)}" style="background:var(--good)"></i><i data-w="${pc(c.miss)}" style="background:var(--bad)"></i><i data-w="${pc(c.nd)}" style="background:var(--line)"></i></div></div>
+      <div class="pairbar">${m("Pair coverage",Math.round(q.cov*100)+"%",1)}${m("Annealing Ta",fmt(q.ta)+" °C",1)}${m("Product",size,1)}${m("ΔTm",fmt(q.dT)+" °C")}${m("Product GC",fmt(q.prodGC)+"%")}${m("Cross-dimer ΔG",fmt(q.cd))}</div>
+      <div class="foot"><div class="chips">${chips}</div><button class="btn small" data-copy="${esc(pairTextU(q,i,a))}" data-what="pair ${i+1}">Copy pair</button></div>
+    </div></article>`;
+}
+function pairTextU(q,i,a){
+  const g=$("#uName").value.trim()||"Universal";const N=a.names.length;
+  const tmv=p=>Math.abs(p.tmMax-p.tmMin)<0.05?`Tm ${fmt(p.tmMin)} °C`:`Tm ${fmt(p.tmMin)}–${fmt(p.tmMax)} °C`;
+  const size=q.sMin===q.sMax?`${q.size} bp product`:`${q.sMin}–${q.sMax} bp product`;
+  return `${g} | Universal pair ${i+1} | ${size} | Ta ${fmt(q.ta)} °C | covers ${Math.round(q.cov*100)}% of ${N} sequences\nForward: 5'-${q.l.iupac}-3' (${q.l.len} nt, degeneracy ${q.l.deg}, ${tmv(q.l)}, GC ${fmt(q.l.gc)}%)\nReverse: 5'-${q.r.iupac}-3' (${q.r.len} nt, degeneracy ${q.r.deg}, ${tmv(q.r)}, GC ${fmt(q.r.gc)}%)`;
+}
+function tsvU(pairs){
+  const g=$("#uName").value.trim()||"Universal";
+  const h=["Rank","Score","Rating","Forward 5'-3'","F length","F degeneracy","F Tm min","F Tm max","F GC%","F coverage %","Reverse 5'-3'","R length","R degeneracy","R Tm min","R Tm max","R GC%","R coverage %","Pair coverage %","Ta","Product bp (consensus)","Product bp range","Target"];
+  return [h.join("\t"),...pairs.map((q,i)=>[i+1,q.score,grade(q.score)[0],q.l.iupac,q.l.len,q.l.deg,fmt(q.l.tmMin),fmt(q.l.tmMax),fmt(q.l.gc),Math.round(q.l.cov*100),q.r.iupac,q.r.len,q.r.deg,fmt(q.r.tmMin),fmt(q.r.tmMax),fmt(q.r.gc),Math.round(q.r.cov*100),Math.round(q.cov*100),fmt(q.ta),q.size,q.sMin+"-"+q.sMax,g].join("\t"))].join("\n");
+}
+function siteBlock(p,rev,label,a,U){
+  const {rows,ins,names}=a,N=names.length,s=p.start,e=p.end;
+  const top=rev?p.top:p.iupac;
+  const groups=new Map();
+  for(let k=0;k<N;k++){
+    let key,html="";
+    if(!p.cls[k]){key="~nd";}
+    else{
+      key="";
+      for(let c=s;c<=e;c++){
+        const v=rows[k][c],ch=String.fromCharCode(v),b=BIDX[v],isIns=c<e&&ins[k][c]>0;
+        let t,cl="";
+        if(v===45){t="-";cl="mm"}else if(b<4&&!(p.mask[c-s]>>b&1)){t=ch;cl="mm"}else t="·";
+        if(isIns)cl+=(cl?" ":"")+"ins";
+        key+=t+(isIns?"^":"");html+=cl?`<span class="${cl}">${t}</span>`:t;
+      }
+    }
+    if(!groups.has(key))groups.set(key,{n:0,names:[],html,cls:p.cls[k]});
+    const gr=groups.get(key);gr.n++;gr.names.push(names[k]);
+  }
+  const list=[...groups.values()].sort((x,y)=>(y.cls?1:0)-(x.cls?1:0)||y.n-x.n);
+  const shown=list.slice(0,10),rest=list.slice(10);
+  const stc=["st-nd","st-miss","st-tol","st-perf"],stl=["no sequence","not amplified","tolerated","perfect"];
+  let hdr="";for(let i=0;i<top.length;i++){const d=rev?i:top.length-1-i;const ch=top[i];hdr+=`<span class="${"ACGT".includes(ch)?"b"+ch:"bdeg"}${d<U.c3?" c3":""}">${ch}</span>`}
+  const nmTxt=g=>esc(g.names.slice(0,3).join(", "))+(g.names.length>3?` +${g.names.length-3} more`:"");
+  return `<div class="site"><h4><span class="dot ${rev?"r":"f"}"></span>${label} · ${nf.format(s+1)}–${nf.format(e+1)}<small>${rev?"Shown on the top strand. The primer is the reverse complement; its 3′ end is at the left.":"Shown on the top strand, 5′→3′. The 3′ end is at the right."}</small></h4>
+    <div class="gscroll"><div class="grow hdr"><span class="gn"></span><span class="gp">${hdr}</span><span class="gnames">${rev?"site (top strand)":"primer"}</span></div>
+    ${shown.map(g=>`<div class="grow"><span class="gn ${stc[g.cls]}" title="${stl[g.cls]}">${nf.format(g.n)}</span><span class="gp">${g.cls?g.html:`<span class="nd">${"·".repeat(e-s+1).replace(/·/g," ")}</span>`}</span><span class="gnames" title="${esc(g.names.join(", "))}">${g.cls?"":"<i>No sequence at this site:</i> "}${nmTxt(g)}</span></div>`).join("")}
+    ${rest.length?`<div class="grow"><span class="gn st-nd">${nf.format(rest.reduce((t,g)=>t+g.n,0))}</span><span class="gp"></span><span class="gnames">in ${rest.length} more rare patterns</span></div>`:""}
+    </div></div>`;
+}
+function siteView(q,a,U){return `<div class="sites">${siteBlock(q.l,false,"Forward primer site",a,U)}${siteBlock(q.r,true,"Reverse primer site",a,U)}</div>`}
+
+function hasData(){return S.mode==="uni"?!!S.aln:S.recs.length>0}
+function updRun(){const h=hasData(),b=$("#runBtn");b.disabled=!h;b.title=h?"":(S.mode==="uni"?"Load two or more sequences first":"Load a template first");b.textContent=S.mode==="uni"?"Design 5 universal primer pairs":"Design 5 primer pairs"}
+function setMode(m){
+  S.mode=m;S.res=null;
+  document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-selected",b.dataset.mode===m?"true":"false"));
+  $("#singleIn").hidden=m!=="single";$("#uniIn").hidden=m!=="uni";$("#uniOpts").hidden=m!=="uni";
+  selectTab(curTabs[m==="uni"?"uniIn":"singleIn"]||(m==="uni"?"upaste":"acc"),false);
+  for(const id of ["#singleIn","#uniIn"]){const el=$(id);el.classList.remove("enter-r","enter-l");}
+  const pane=$(m==="uni"?"#uniIn":"#singleIn");pane.classList.add("pane");void pane.offsetWidth;pane.classList.add(m==="uni"?"enter-r":"enter-l");
+  $("#trFrom").value="";$("#trTo").value="";
+  updRun();
+  if(m==="uni"){$("#cdsHint").hidden=true;if(S.aln){renderAlnBar();runUni()}else{$("#tplBar").hidden=true;setStep(0);emptyState()}}
+  else{if(curRec()){renderTpl();run()}else{$("#tplBar").hidden=true;setStep(0);emptyState()}}
+}
+/* ---------- inputs ---------- */
+$("#fetchBtn").addEventListener("click",async()=>{
+  const q=$("#acc").value.trim();if(!q){setMsg("#accMsg","Enter an accession number such as NM_002046 or a gene symbol such as GAPDH.");return}
+  const from=parseInt($("#accFrom").value)||0,to=parseInt($("#accTo").value)||0;
+  if(from&&to&&to<=from){setMsg("#accMsg","“To” must be larger than “From”.");return}
+  const b=$("#fetchBtn");b.disabled=true;setMsg("#accMsg",`<span class="busy"><span class="spin"></span>Contacting NCBI…</span>`,"info");
+  try{
+    const recs=await fetchNCBI(q,$("#org").value.trim(),from,to);
+    setMsg("#accMsg","");loadRecords(recs,"NCBI Nucleotide"+(from||to?` · bases ${from||1}–${to||"end"}`:""));
+  }catch(e){
+    const blocked=e instanceof TypeError;
+    const org=$("#org").value.trim();
+    const link=isAcc(q)?`https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(q)}?report=fasta`:`https://www.ncbi.nlm.nih.gov/nuccore/?term=${encodeURIComponent(q+"[Gene Name]"+(org?` AND "${org}"[Organism]`:""))}`;
+    setMsg("#accMsg",blocked?`This viewer blocks connections to NCBI. <a href="${link}" target="_blank" rel="noopener">Open ${esc(q)} on NCBI ↗</a>, copy the FASTA, and paste it in the Paste tab. The downloadable HTML version of this tool fetches directly.`:e.message);
+  }finally{b.disabled=false}
+});
+$("#acc").addEventListener("keydown",e=>{if(e.key==="Enter")$("#fetchBtn").click()});
+$("#pasteBtn").addEventListener("click",()=>{
+  const t=$("#pasteBox").value;if(!t.trim()){setMsg("#pasteMsg","Paste a sequence first.");return}
+  try{setMsg("#pasteMsg","");loadRecords(parseText(t),"Pasted sequence")}catch(e){setMsg("#pasteMsg",e.message)}
+});
+const drop=$("#drop"),fin=$("#fileIn");
+drop.addEventListener("click",()=>fin.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fin.click()}});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+async function handleFile(f){
+  if(!f)return;if(f.size>60e6){setMsg("#fileMsg","That file is larger than 60 MB. Upload just the region you need.");return}
+  setMsg("#fileMsg",`<span class="busy"><span class="spin"></span>Reading ${esc(f.name)}…</span>`,"info");
+  try{const recs=await readFile(f);setMsg("#fileMsg","");loadRecords(recs,"File: "+f.name);
+    const kb=f.size<1024?f.size+" B":f.size<1048576?fmt(f.size/1024)+" KB":fmt(f.size/1048576)+" MB";
+    $("#fileLoaded").innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><div>${esc(f.name)}<small>${kb} · ${recs.length} record${recs.length>1?"s":""} loaded</small></div>`;
+    $("#fileLoaded").hidden=false}catch(e){setMsg("#fileMsg",e.message||"Could not read this file.")}
+}
+drop.addEventListener("drop",e=>handleFile(e.dataTransfer.files[0]));
+fin.addEventListener("change",()=>{handleFile(fin.files[0]);fin.value=""});
+$("#runBtn").addEventListener("click",run);
+document.querySelectorAll(".clrSeq").forEach(b=>b.addEventListener("click",clearSequence));
+$("#pasteBox").addEventListener("input",updClr);
+document.querySelectorAll(".panel input[type=number]").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"&&hasData())run()}));
+document.querySelectorAll(".modebar button").forEach(b=>b.addEventListener("click",()=>{if(S.mode!==b.dataset.mode)setMode(b.dataset.mode)}));
+["#uDeg","#uMm","#uC3","#uThr"].forEach(id=>$(id).addEventListener("change",()=>{if(S.mode==="uni"&&S.aln)runUni()}));
+$("#uName").addEventListener("input",()=>{if(S.mode==="uni"&&S.aln){const n=$("#tplBar .name");if(n&&n.firstChild)n.firstChild.textContent=$("#uName").value.trim()||"Sequence set"}});
+$("#uPaste").addEventListener("input",updUClr);$("#uAcc").addEventListener("input",updUClr);
+document.querySelectorAll(".uClr").forEach(b=>b.addEventListener("click",()=>clearUni()));
+$("#uPasteBtn").addEventListener("click",()=>{
+  const t=$("#uPaste").value;if(!t.trim()){setMsg("#uPasteMsg","Paste two or more sequences first.");return}
+  try{const seqs=parseMulti(t);setMsg("#uPasteMsg","");loadUni(seqs,"Pasted sequences",null,"#uPasteMsg")}catch(e){setMsg("#uPasteMsg",e.message)}
+});
+async function readMultiFile(f){
+  let name=f.name,buf=await f.arrayBuffer();
+  if(/\.gz$/i.test(name)){
+    if(typeof DecompressionStream==="undefined")throw new Error("This browser can't open .gz files. Unzip it first.");
+    buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();name=name.replace(/\.gz$/i,"");
+  }
+  if(/\.(ab1|abi)$/i.test(name))return parseAB1(buf,name).map(r=>({name:r.name,seq:r.seq}));
+  if(/\.dna$/i.test(name))return parseSnapGene(buf,name).map(r=>({name:r.name,seq:r.seq}));
+  const txt=new TextDecoder().decode(buf);
+  try{return parseMulti(txt)}catch(e){const r=parseText(txt,name);return r.map(x=>({name:x.name,seq:x.seq}))}
+}
+async function handleUFiles(files){
+  files=[...files];if(!files.length)return;
+  const big=files.find(f=>f.size>60e6);if(big){setMsg("#uFileMsg",esc(big.name)+" is larger than 60 MB. Upload a smaller file.");return}
+  setMsg("#uFileMsg",`<span class="busy"><span class="spin"></span>Reading ${files.length} file${files.length>1?"s":""}…</span>`,"info");
+  try{
+    let seqs=[];for(const f of files){try{seqs=seqs.concat(await readMultiFile(f))}catch(e){throw new Error(esc(f.name)+": "+(e.message||"could not be read."))}}
+    const names=new Set();seqs.forEach((s,i)=>{let n=s.name,k=2;while(names.has(n))n=s.name+"_"+k++;names.add(n);s.name=n});
+    setMsg("#uFileMsg","");
+    const tot=files.reduce((t,f)=>t+f.size,0),kb=tot<1024?tot+" B":tot<1048576?fmt(tot/1024)+" KB":fmt(tot/1048576)+" MB";
+    $("#uFileLoaded").innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><div>${files.length>1?files.length+" files":esc(files[0].name)}<small>${kb} · ${nf.format(seqs.length)} sequence${seqs.length>1?"s":""} read</small></div>`;
+    $("#uFileLoaded").hidden=false;
+    loadUni(seqs,files.length>1?files.length+" uploaded files":"File: "+files[0].name,null,"#uFileMsg");
+  }catch(e){setMsg("#uFileMsg",e.message||"Could not read these files.")}
+}
+const uDrop=$("#uDrop"),uFin=$("#uFileIn");
+uDrop.addEventListener("click",()=>uFin.click());
+uDrop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();uFin.click()}});
+["dragenter","dragover"].forEach(ev=>uDrop.addEventListener(ev,e=>{e.preventDefault();uDrop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>uDrop.addEventListener(ev,e=>{e.preventDefault();uDrop.classList.remove("over")}));
+uDrop.addEventListener("drop",e=>handleUFiles(e.dataTransfer.files));
+uFin.addEventListener("change",()=>{handleUFiles(uFin.files);uFin.value=""});
+$("#uFetchBtn").addEventListener("click",async()=>{
+  const ids=[...new Set($("#uAcc").value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
+  if(ids.length<2){setMsg("#uAccMsg","Enter at least two accession numbers.");return}
+  if(ids.length>200){setMsg("#uAccMsg","Enter up to 200 accessions at a time. You entered "+ids.length+".");return}
+  const bad=ids.filter(x=>!isAcc(x));if(bad.length){setMsg("#uAccMsg","These don't look like accession numbers: "+esc(bad.slice(0,5).join(", "))+".");return}
+  const b=$("#uFetchBtn");b.disabled=true;setMsg("#uAccMsg",`<span class="busy"><span class="spin"></span>Downloading ${ids.length} records from NCBI…</span>`,"info");
+  try{
+    let txt="";for(let i=0;i<ids.length;i+=100){const r=await fetch(EU+"efetch.fcgi?db=nuccore&rettype=fasta&retmode=text&id="+encodeURIComponent(ids.slice(i,i+100).join(",")));if(!r.ok)throw new Error("NCBI returned "+r.status+".");txt+=await r.text()+"\n"}
+    const seqs=parseMulti(txt);
+    if(seqs.length<ids.length)setMsg("#uAccMsg",`NCBI returned ${seqs.length} of ${ids.length} records. Aligning those.`,"info");else setMsg("#uAccMsg","");
+    loadUni(seqs,"NCBI Nucleotide · "+seqs.length+" records",null,"#uAccMsg");
+  }catch(e){
+    const link=`https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(ids.join(","))}?report=fasta`;
+    setMsg("#uAccMsg",e instanceof TypeError?`This viewer blocks connections to NCBI. <a href="${link}" target="_blank" rel="noopener">Open these records on NCBI ↗</a>, choose Send to › File › FASTA, then upload that file in the Upload tab. The downloadable HTML version of this tool fetches directly.`:e.message);
+  }finally{b.disabled=false}
+});
+
+clearAll();
+setMode("single");
+})();
+</script>
+
+</body>
+</html>

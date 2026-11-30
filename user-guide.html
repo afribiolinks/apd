@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>User Guide · Amplicon Primer Designer</title>
+<meta name="description" content="How to use the Amplicon Primer Designer from Afribiolink Academy: loading sequences, design conditions, reading the results, universal primers, exporting and troubleshooting.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="in">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="Afribiolink logo" width="44" height="33"><span><b>Afribiolink Academy</b><small>Afribiolink Scientific</small></span></a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="user-guide.html" aria-current="page">User guide</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="btn leaf" href="primer-designer.html">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band ghero" aria-labelledby="g-h">
+  <span class="orbit" style="width:760px;height:300px;right:-220px;top:-140px;transform:rotate(-10deg)"></span>
+  <svg class="helix" viewBox="0 0 1200 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M10 45.7V34.3M28 55.0V25.0M46 61.5V18.5M64 64.0V16.0M82 62.0V18.0M100 55.9V24.1M118 46.9V33.1M154 26.8V53.2M172 19.6V60.4M190 16.2V63.8M208 17.2V62.8M226 22.4V57.6M244 30.9V49.1M280 51.2V28.8M298 59.1V20.9M316 63.4V16.6M334 63.4V16.6M352 59.1V20.9M370 51.2V28.8M406 30.9V49.1M424 22.4V57.6M442 17.2V62.8M460 16.2V63.8M478 19.6V60.4M496 26.8V53.2M532 46.9V33.1M550 55.9V24.1M568 62.0V18.0M586 64.0V16.0M604 61.5V18.5M622 55.0V25.0M640 45.7V34.3M658 35.4V44.6M676 25.9V54.1M694 19.0V61.0M712 16.1V63.9M730 17.6V62.4M748 23.2V56.8M766 32.0V48.0M802 52.2V27.8M820 59.8V20.2M838 63.7V16.3M856 63.2V16.8M874 58.3V21.7M892 50.1V29.9M928 29.9V50.1M946 21.7V58.3M964 16.8V63.2M982 16.3V63.7M1000 20.2V59.8M1018 27.8V52.2M1054 48.0V32.0M1072 56.8V23.2M1090 62.4V17.6M1108 63.9V16.1M1126 61.0V19.0M1144 54.1V25.9M1162 44.6V35.4M1180 34.3V45.7M1198 25.0V55.0" stroke="var(--leaf)" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none"/><path d="M0,40.0 L8,44.6 L16,49.1 L24,53.2 L32,56.8 L40,59.8 L48,62.0 L56,63.4 L64,64.0 L72,63.7 L80,62.4 L88,60.4 L96,57.6 L104,54.1 L112,50.1 L120,45.7 L128,41.2 L136,36.5 L144,32.0 L152,27.8 L160,24.1 L168,20.9 L176,18.5 L184,16.8 L192,16.1 L200,16.2 L208,17.2 L216,19.0 L224,21.7 L232,25.0 L240,28.8 L248,33.1 L256,37.7 L264,42.3 L272,46.9 L280,51.2 L288,55.0 L296,58.3 L304,61.0 L312,62.8 L320,63.8 L328,63.9 L336,63.2 L344,61.5 L352,59.1 L360,55.9 L368,52.2 L376,48.0 L384,43.5 L392,38.8 L400,34.3 L408,29.9 L416,25.9 L424,22.4 L432,19.6 L440,17.6 L448,16.3 L456,16.0 L464,16.6 L472,18.0 L480,20.2 L488,23.2 L496,26.8 L504,30.9 L512,35.4 L520,40.0 L528,44.6 L536,49.1 L544,53.2 L552,56.8 L560,59.8 L568,62.0 L576,63.4 L584,64.0 L592,63.7 L600,62.4 L608,60.4 L616,57.6 L624,54.1 L632,50.1 L640,45.7 L648,41.2 L656,36.5 L664,32.0 L672,27.8 L680,24.1 L688,20.9 L696,18.5 L704,16.8 L712,16.1 L720,16.2 L728,17.2 L736,19.0 L744,21.7 L752,25.0 L760,28.8 L768,33.1 L776,37.7 L784,42.3 L792,46.9 L800,51.2 L808,55.0 L816,58.3 L824,61.0 L832,62.8 L840,63.8 L848,63.9 L856,63.2 L864,61.5 L872,59.1 L880,55.9 L888,52.2 L896,48.0 L904,43.5 L912,38.8 L920,34.3 L928,29.9 L936,25.9 L944,22.4 L952,19.6 L960,17.6 L968,16.3 L976,16.0 L984,16.6 L992,18.0 L1000,20.2 L1008,23.2 L1016,26.8 L1024,30.9 L1032,35.4 L1040,40.0 L1048,44.6 L1056,49.1 L1064,53.2 L1072,56.8 L1080,59.8 L1088,62.0 L1096,63.4 L1104,64.0 L1112,63.7 L1120,62.4 L1128,60.4 L1136,57.6 L1144,54.1 L1152,50.1 L1160,45.7 L1168,41.2 L1176,36.5 L1184,32.0 L1192,27.8 L1200,24.1" stroke="var(--leaf)" stroke-width="4" fill="none"/><path d="M0,40.0 L8,35.4 L16,30.9 L24,26.8 L32,23.2 L40,20.2 L48,18.0 L56,16.6 L64,16.0 L72,16.3 L80,17.6 L88,19.6 L96,22.4 L104,25.9 L112,29.9 L120,34.3 L128,38.8 L136,43.5 L144,48.0 L152,52.2 L160,55.9 L168,59.1 L176,61.5 L184,63.2 L192,63.9 L200,63.8 L208,62.8 L216,61.0 L224,58.3 L232,55.0 L240,51.2 L248,46.9 L256,42.3 L264,37.7 L272,33.1 L280,28.8 L288,25.0 L296,21.7 L304,19.0 L312,17.2 L320,16.2 L328,16.1 L336,16.8 L344,18.5 L352,20.9 L360,24.1 L368,27.8 L376,32.0 L384,36.5 L392,41.2 L400,45.7 L408,50.1 L416,54.1 L424,57.6 L432,60.4 L440,62.4 L448,63.7 L456,64.0 L464,63.4 L472,62.0 L480,59.8 L488,56.8 L496,53.2 L504,49.1 L512,44.6 L520,40.0 L528,35.4 L536,30.9 L544,26.8 L552,23.2 L560,20.2 L568,18.0 L576,16.6 L584,16.0 L592,16.3 L600,17.6 L608,19.6 L616,22.4 L624,25.9 L632,29.9 L640,34.3 L648,38.8 L656,43.5 L664,48.0 L672,52.2 L680,55.9 L688,59.1 L696,61.5 L704,63.2 L712,63.9 L720,63.8 L728,62.8 L736,61.0 L744,58.3 L752,55.0 L760,51.2 L768,46.9 L776,42.3 L784,37.7 L792,33.1 L800,28.8 L808,25.0 L816,21.7 L824,19.0 L832,17.2 L840,16.2 L848,16.1 L856,16.8 L864,18.5 L872,20.9 L880,24.1 L888,27.8 L896,32.0 L904,36.5 L912,41.2 L920,45.7 L928,50.1 L936,54.1 L944,57.6 L952,60.4 L960,62.4 L968,63.7 L976,64.0 L984,63.4 L992,62.0 L1000,59.8 L1008,56.8 L1016,53.2 L1024,49.1 L1032,44.6 L1040,40.0 L1048,35.4 L1056,30.9 L1064,26.8 L1072,23.2 L1080,20.2 L1088,18.0 L1096,16.6 L1104,16.0 L1112,16.3 L1120,17.6 L1128,19.6 L1136,22.4 L1144,25.9 L1152,29.9 L1160,34.3 L1168,38.8 L1176,43.5 L1184,48.0 L1192,52.2 L1200,55.9" stroke="var(--leaf)" stroke-width="4" fill="none" opacity=".8"/></svg>
+  <div class="in">
+    <h1 id="g-h">Using the Amplicon Primer Designer</h1>
+    <p>How to load sequences, set design conditions, read the results, design universal primers and prepare primers for ordering.</p>
+    <div class="ctas"><a class="btn leaf" href="primer-designer.html">Open the tool</a><a class="btn ghost" href="examples/example-universal-24-sequences.fasta" download>Download the example sequence set</a></div>
+  </div>
+</section>
+
+<div class="in guide">
+  <nav class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <a href="#start">1. Getting started</a>
+    <a href="#modes">2. Choose a mode</a>
+    <a href="#load">3. Load a template</a>
+    <a href="#conditions">4. Design conditions</a>
+    <a href="#results">5. Read the results</a>
+    <a href="#universal">6. Universal primers</a>
+    <a href="#export">7. Copy and export</a>
+    <a href="#order">8. Before you order</a>
+    <a href="#trouble">9. Troubleshooting</a>
+    <a href="#methods">10. Methods</a>
+    <a href="#cite">11. Citation and contact</a>
+  </nav>
+
+  <article class="doc">
+    <section id="start">
+      <h2><span class="num">1</span>Getting started</h2>
+      <p class="lead">The Primer Designer runs entirely in your web browser. No installation or account is needed.</p>
+      <ol>
+        <li>Open <a href="primer-designer.html">the Primer Designer</a> in an up-to-date browser such as Chrome, Edge, Firefox or Safari.</li>
+        <li>Choose <b>Single template</b> or <b>Universal primers</b> at the top of the page.</li>
+        <li>Load your sequence, check the design conditions, then press <b>Design 5 primer pairs</b>.</li>
+      </ol>
+      <p>The page stays empty until a real sequence is loaded. The progress tracker in the blue header shows where you are: <b>Load template</b>, <b>Set conditions</b>, <b>Review primers</b>.</p>
+      <div class="callout"><span class="ci2">i</span><div><b>Your sequences stay on your computer.</b> All calculations run in the browser. The only time data leaves your computer is when you ask the tool to download records from NCBI by accession number.</div></div>
+    </section>
+
+    <section id="modes">
+      <h2><span class="num">2</span>Choose a mode</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Mode</th><th>Use it when</th><th>Input</th></tr></thead>
+        <tbody>
+          <tr><td><b>Single template</b></td><td>You want to amplify one gene, transcript, plasmid region or any single sequence.</td><td>One sequence (a file with several records lets you pick one)</td></tr>
+          <tr><td><b>Universal primers</b></td><td>One primer pair must work on many related sequences, such as strains of a pathogen or one gene across species.</td><td>2–500 sequences of the same gene or region</td></tr>
+        </tbody>
+      </table></div>
+      <p>Each mode keeps its own loaded sequences, so you can switch back and forth without reloading. Switching back re-runs the design for that mode.</p>
+    </section>
+
+    <section id="load">
+      <h2><span class="num">3</span>Load a template (single mode)</h2>
+      <p>Use the three tabs in the Template panel. The panel changes to show only the option you select.</p>
+      <h3>Accession or gene symbol</h3>
+      <ul>
+        <li>Enter a GenBank accession such as <code>NM_002046.7</code>, or a gene symbol such as <code>GAPDH</code> with an organism such as <code>Homo sapiens</code>.</li>
+        <li>For gene symbols, the tool picks the RefSeq Select transcript first, then any RefSeq mRNA, then any mRNA.</li>
+        <li>Records larger than 150 kb, such as chromosomes, need a <b>From</b> and <b>To</b> range of up to 150 kb.</li>
+        <li>When the record has a CDS annotation, a button appears under the design conditions to place the amplicon on the whole CDS, or in its middle when the CDS is longer than the product size allows.</li>
+      </ul>
+      <div class="callout warn"><span class="ci2">!</span><div><b>Accession lookup needs a direct connection to NCBI.</b> Some embedded viewers block it. If you see a blocked message, follow the link it gives to open the record on NCBI, copy the FASTA, and paste it in the Paste tab.</div></div>
+      <h3>Paste</h3>
+      <p>Paste FASTA, multi-FASTA, a GenBank or EMBL flat file, or plain bases. Spaces, line breaks and position numbers are ignored, and <code>U</code> is read as <code>T</code>. Protein sequences are rejected.</p>
+      <h3>Upload a file</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Format</th><th>Extensions</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>FASTA</td><td><code>.fasta .fa .fna .ffn .fas</code></td><td>Multi-FASTA: choose the record from the list above the results</td></tr>
+          <tr><td>GenBank</td><td><code>.gb .gbk .genbank .gbff</code></td><td>CDS annotation is read</td></tr>
+          <tr><td>EMBL</td><td><code>.embl</code></td><td></td></tr>
+          <tr><td>SnapGene</td><td><code>.dna</code></td><td>The DNA sequence is read; features are not</td></tr>
+          <tr><td>Sanger trace</td><td><code>.ab1 .abi</code></td><td>The base calls are used</td></tr>
+          <tr><td>Plain text or table</td><td><code>.txt .seq .csv .tsv</code></td><td>In tables, the longest sequence cell in each row is used</td></tr>
+          <tr><td>Compressed</td><td><code>.gz</code></td><td>Any of the above, gzip-compressed</td></tr>
+        </tbody>
+      </table></div>
+      <p>Files up to 60 MB can be read; a single template can be up to 150 kb. The bar above the results shows the record name, length, GC%, ambiguous bases and number of CDS features. Use <b>Clear sequence</b> or <b>Clear</b> to start again.</p>
+    </section>
+
+    <section id="conditions">
+      <h2><span class="num">4</span>Design conditions</h2>
+      <h3>Application presets</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Preset</th><th class="num">Product (bp)</th><th class="num">Primer (nt)</th><th class="num">Tm (°C)</th><th class="num">Max ΔTm</th></tr></thead>
+        <tbody>
+          <tr><td><b>PCR</b></td><td class="num">150–1,500, optimum 500</td><td class="num">18–24, optimum 20</td><td class="num">57–63, optimum 60</td><td class="num">3 °C</td></tr>
+          <tr><td><b>qPCR</b></td><td class="num">70–200, optimum 120</td><td class="num">18–24, optimum 20</td><td class="num">58–62, optimum 60</td><td class="num">2 °C</td></tr>
+          <tr><td><b>Sequencing</b></td><td class="num">500–1,200, optimum 800</td><td class="num">18–25, optimum 21</td><td class="num">56–64, optimum 60</td><td class="num">3 °C</td></tr>
+          <tr><td><b>Long</b></td><td class="num">1,000–3,000, optimum 2,000</td><td class="num">20–28, optimum 24</td><td class="num">60–66, optimum 63</td><td class="num">3 °C</td></tr>
+        </tbody>
+      </table></div>
+      <p>All presets use GC 40–60%. If you change any value, the preset is deselected. Presets re-run the design straight away once a sequence is loaded.</p>
+      <h3>Target region</h3>
+      <p>Enter <b>Target from</b> and <b>Target to</b> to force the product to span that region. The forward primer is placed before it and the reverse primer after it. In universal mode these positions refer to the alignment consensus shown on the conservation map.</p>
+      <h3>Reaction chemistry</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Setting</th><th class="num">Default</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td>Na⁺/K⁺</td><td class="num">50 mM</td><td>Monovalent salt in the Tm salt correction</td></tr>
+          <tr><td>Mg²⁺</td><td class="num">1.5 mM</td><td>Free Mg²⁺ raises Tm noticeably</td></tr>
+          <tr><td>dNTP</td><td class="num">0.2 mM</td><td>dNTPs bind Mg²⁺, lowering free Mg²⁺</td></tr>
+          <tr><td>Primer</td><td class="num">250 nM</td><td>Higher primer concentration raises Tm slightly</td></tr>
+          <tr><td>Max ΔTm</td><td class="num">3 °C</td><td>Largest Tm difference allowed between the two primers</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout tip"><span class="ci2">✓</span><div><b>Match the chemistry to your master mix.</b> Tm values here include Mg²⁺, so they run a few degrees higher than simple %GC formulas or some supplier calculators. Comparisons between primers stay valid either way.</div></div>
+    </section>
+
+    <section id="results">
+      <h2><span class="num">5</span>Read the results</h2>
+      <p>The tool scans every possible primer on both strands, keeps the best candidates, pairs them, and shows the five best distinct pairs. Click any pair in the ranking, map, gel or card to select it everywhere.</p>
+      <figure><img class="plain" src="assets/screens/single-results.png" alt="Results screen with ranking list, amplicon map, simulated gel and a sequence viewer" width="1600" height="1216" loading="lazy"><figcaption>Single template results. This example uses a simulated sequence.</figcaption></figure>
+      <h3>Parts of the results screen</h3>
+      <ul>
+        <li><b>Ranking:</b> the five pairs with score bars, rating, product size and Ta.</li>
+        <li><b>Amplicon map:</b> where each pair sits on the template; green arrows are forward primers and blue arrows reverse primers.</li>
+        <li><b>Expected bands:</b> a simulated 2% agarose gel next to a 100 bp ladder.</li>
+        <li><b>Sequence viewer:</b> the selected pair on the template, with flanking sequence faded.</li>
+        <li><b>Pair cards:</b> all the numbers for each primer and the pair, plus warning flags.</li>
+      </ul>
+      <h3>What each number means</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Measure</th><th>Meaning</th><th>Good range</th></tr></thead>
+        <tbody>
+          <tr><td>Length</td><td>Primer length in nucleotides</td><td>18–24 nt for most PCR</td></tr>
+          <tr><td>Tm</td><td>Temperature at which half the primer is bound to its target</td><td>Within your Tm window; pair within the max ΔTm</td></tr>
+          <tr><td>GC</td><td>Share of G and C bases</td><td>40–60%</td></tr>
+          <tr><td>Position</td><td>Start–end on the template; <code>+</code> forward strand, <code>−</code> reverse strand</td><td></td></tr>
+          <tr><td>3′ end ΔG</td><td>Stability of the last five bases at the 3′ end (kcal/mol)</td><td>About −6 to −9; more negative risks mispriming</td></tr>
+          <tr><td>Hairpin ΔG</td><td>Most stable fold of the primer on itself</td><td>Above −2 kcal/mol</td></tr>
+          <tr><td>Self-dimer ΔG</td><td>Two copies of the same primer binding each other</td><td>Above −6 kcal/mol (above −5 at the 3′ end)</td></tr>
+          <tr><td>Cross-dimer ΔG</td><td>The forward and reverse primers binding each other</td><td>Above −6 kcal/mol</td></tr>
+          <tr><td>Annealing Ta</td><td>Suggested annealing temperature for the pair</td><td>Start here, then test ±3 °C</td></tr>
+          <tr><td>Product</td><td>Amplicon length in bp, with product GC and product Tm</td><td>Within your product size range</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Score and rating</h3>
+      <p>Every pair starts at 100 and loses points for each issue. Pairs are ranked by score.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Rating</th><th class="num">Score</th><th>Stars</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p-ex">Excellent</span></td><td class="num">85–100</td><td>★★★★★</td><td>Good to order after a Primer-BLAST check</td></tr>
+          <tr><td><span class="pill p-go">Good</span></td><td class="num">70–84</td><td>★★★★</td><td>Usually works; read any warning flags</td></tr>
+          <tr><td><span class="pill p-fa">Fair</span></td><td class="num">55–69</td><td>★★★</td><td>Usable when the sequence leaves no better choice; optimise in the lab</td></tr>
+          <tr><td><span class="pill p-po">Poor</span></td><td class="num">below 55</td><td>★–★★</td><td>Try other conditions or a different region</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Warning flags</h3>
+      <p>Flags under each card explain what lowered the score:</p>
+      <ul>
+        <li><b>No 3′ GC clamp</b> or <b>3′ end GC-rich:</b> the last five bases have no G/C, or more than three.</li>
+        <li><b>Run of identical bases</b> or <b>dinucleotide repeat:</b> stretches such as <code>AAAA</code> or <code>ATATATAT</code> that can slip.</li>
+        <li><b>Hairpin</b>, <b>self-dimer</b>, <b>cross-dimer</b>, and their <b>3′</b> versions: secondary structures that compete with binding.</li>
+        <li><b>Very stable 3′ end:</b> the 3′ end binds strongly enough to prime from partial matches.</li>
+        <li><b>3′ end matches other sites:</b> the last 15 bases occur elsewhere in the template.</li>
+        <li><b>Tm gap:</b> the primers' Tm values differ by more than your limit.</li>
+      </ul>
+      <div class="callout"><span class="ci2">i</span><div><b>Relaxed limits.</b> If no pair meets your conditions, the tool relaxes Tm by ±3 °C and GC by ±10%, then Tm by ±6 °C, GC by ±20% and product size by ±30%. A blue note says when this happened, and those pairs carry a score penalty.</div></div>
+    </section>
+
+    <section id="universal">
+      <h2><span class="num">6</span>Universal primers</h2>
+      <p class="lead">Universal mode designs one primer pair that amplifies as many of your sequences as possible, using degenerate bases where the sequences differ.</p>
+      <h3>Load your sequences</h3>
+      <ul>
+        <li><b>Target name:</b> the gene or region name, such as <code>16S rRNA</code>. It is used when you copy primers.</li>
+        <li><b>Paste</b> or <b>Upload</b> two or more sequences. You can select several files at once, and each file can hold one or many sequences.</li>
+        <li><b>Accessions:</b> enter 2–200 GenBank accessions separated by commas, spaces or new lines.</li>
+      </ul>
+      <div class="tw"><table>
+        <thead><tr><th>Format</th><th>Extensions</th></tr></thead>
+        <tbody>
+          <tr><td>FASTA, aligned (with <code>-</code> gaps) or unaligned</td><td><code>.fasta .fa .afa .fas</code></td></tr>
+          <tr><td>Clustal (Clustal Omega, MUSCLE, MAFFT output)</td><td><code>.aln .clw .clustal</code></td></tr>
+          <tr><td>Stockholm</td><td><code>.sto .stk .sth</code></td></tr>
+          <tr><td>PHYLIP, sequential or interleaved</td><td><code>.phy .phylip</code></td></tr>
+          <tr><td>NEXUS</td><td><code>.nex .nxs .nexus</code></td></tr>
+          <tr><td>GenBank or EMBL, several records</td><td><code>.gb .gbk .embl</code></td></tr>
+          <tr><td>Single-sequence files to combine</td><td><code>.dna .ab1 .txt .seq .gz</code></td></tr>
+        </tbody>
+      </table></div>
+      <h3>How sequences are aligned</h3>
+      <ul>
+        <li><b>Already aligned:</b> if all sequences are the same length, the alignment is used as it is. Columns where at least half of the sequences have a gap are treated as insertions and left out of the consensus.</li>
+        <li><b>Not aligned:</b> each sequence is aligned to a reference, by default the longest one. Partial sequences are handled, and sequences in the opposite orientation are detected and reverse-complemented. Change the reference from the list in the summary bar.</li>
+        <li>The built-in alignment handles sequences up to about 6 kb each. For whole genomes or longer genes, align with MAFFT, MUSCLE or Clustal Omega first and upload the result.</li>
+      </ul>
+      <p>The summary bar shows the number of sequences, consensus length, mean identity, the share of identical columns, how many sequences were reverse-complemented, and any that aligned poorly (below 70% identity), which may be a different gene.</p>
+      <h3>Universal primer rules</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Rule</th><th class="num">Default</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Max degeneracy</td><td class="num">16×</td><td>Number of sequence variants a degenerate primer may contain</td></tr>
+          <tr><td>Include variants seen in at least</td><td class="num">10%</td><td>A base present in at least this share of sequences becomes part of the primer; rarer bases count as mismatches</td></tr>
+          <tr><td>Mismatches tolerated per primer</td><td class="num">1</td><td>A sequence with up to this many mismatches still counts as amplified</td></tr>
+          <tr><td>Conserved 3′ end</td><td class="num">3 bases</td><td>These bases are never degenerate, and any mismatch here means the sequence is not amplified</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Degenerate bases</h3>
+      <p>Degenerate positions use IUPAC codes and are highlighted in the results, for example <span class="seqdemo">GTTGA<span class="dg">R</span>ATCAGACC<span class="dg">Y</span>GCTAG</span>.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Code</th><th>Bases</th><th>Code</th><th>Bases</th><th>Code</th><th>Bases</th></tr></thead>
+        <tbody>
+          <tr><td><code>R</code></td><td>A/G</td><td><code>K</code></td><td>G/T</td><td><code>B</code></td><td>C/G/T</td></tr>
+          <tr><td><code>Y</code></td><td>C/T</td><td><code>M</code></td><td>A/C</td><td><code>D</code></td><td>A/G/T</td></tr>
+          <tr><td><code>S</code></td><td>C/G</td><td><code>W</code></td><td>A/T</td><td><code>H</code></td><td>A/C/T</td></tr>
+          <tr><td><code>V</code></td><td>A/C/G</td><td><code>N</code></td><td>any base</td><td></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Coverage</h3>
+      <p>Each sequence is checked at both primer sites and falls into one of four groups:</p>
+      <ul>
+        <li><b>Perfect match:</b> no mismatches.</li>
+        <li><b>Tolerated mismatch:</b> within the mismatch limit and none in the conserved 3′ end.</li>
+        <li><b>Not amplified:</b> too many mismatches, or any in the 3′ end. Deletions and insertions inside a site count as mismatches.</li>
+        <li><b>No sequence at site:</b> partial sequences that don't reach the site. These are left out of the percentage.</li>
+      </ul>
+      <p>Each card shows coverage for each primer and for the pair, the range of product sizes across your sequences, and the Tm range across all primer variants. Ta is based on the lowest Tm.</p>
+      <figure><img class="plain" src="assets/screens/binding-sites.png" alt="Binding-site viewer showing grouped sequence patterns at the forward and reverse primer sites" width="1600" height="758" loading="lazy"><figcaption>The binding-site viewer. Dots match the primer, red letters are mismatches, and the green underline marks the conserved 3′ end.</figcaption></figure>
+      <h3>Binding-site viewer</h3>
+      <p>Select a pair to see every sequence at both primer sites. Sequences with the same pattern are grouped, with a count coloured by coverage group. Hover over the names to see the full list. The reverse site is shown on the top strand, so the reverse primer's 3′ end is on the left.</p>
+      <div class="callout tip"><span class="ci2">✓</span><div><b>Try the example.</b> <a href="examples/example-universal-24-sequences.fasta" download>Download the example set</a> of 24 simulated sequences, then upload it in the Universal primers Upload tab.</div></div>
+    </section>
+
+    <section id="export">
+      <h2><span class="num">7</span>Copy and export</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Button</th><th>Copies</th></tr></thead>
+        <tbody>
+          <tr><td><b>Copy</b> (beside a primer)</td><td>That primer's sequence, 5′→3′</td></tr>
+          <tr><td><b>Copy pair</b></td><td>Gene name, pair number, product size, Ta, and both primers with direction, length, Tm and GC</td></tr>
+          <tr><td><b>Copy table</b></td><td>All five pairs as tab-separated text that pastes into Excel or Google Sheets</td></tr>
+          <tr><td><b>Copy FASTA</b></td><td>All ten primers in FASTA format, named <code>_P1_F</code>, <code>_P1_R</code> and so on (<code>_U1_F</code> in universal mode)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Example of <b>Copy pair</b> output (the numbers are illustrative):</p>
+      <pre><code>GAPDH (NM_002046.7) | Pair 1 | 226 bp product | Ta 58.4 °C
+Forward: 5'-ACGCCGCCTTAATATAGAGG-3' (20 nt, Tm 59.9 °C, GC 50.0%)
+Reverse: 5'-ATGTGAGAGGTTCGGATGAC-3' (20 nt, Tm 60.0 °C, GC 50.0%)</code></pre>
+      <p>In universal mode, <b>Copy pair</b> also includes degeneracy, the Tm range and coverage.</p>
+    </section>
+
+    <section id="order">
+      <h2><span class="num">8</span>Before you order</h2>
+      <ol>
+        <li><b>Check specificity genome-wide.</b> The tool only checks the sequences you loaded. Run your chosen pair through <a href="https://www.ncbi.nlm.nih.gov/tools/primer-blast/" target="_blank" rel="noopener">NCBI Primer-BLAST</a> against the relevant organism or database.</li>
+        <li><b>Optimise the annealing temperature.</b> Run a gradient PCR about 3 °C either side of the suggested Ta.</li>
+        <li><b>Order degenerate primers as mixed bases.</b> Most suppliers accept IUPAC codes directly. Degenerate primers are a mixture, so each variant is present at a lower concentration; raising primer concentration can help.</li>
+        <li><b>For qPCR,</b> confirm a single melt-curve peak and check efficiency with a standard curve.</li>
+      </ol>
+    </section>
+
+    <section id="trouble">
+      <h2><span class="num">9</span>Troubleshooting</h2>
+      <details class="faq"><summary>“No primer pair fits these conditions”</summary><p>Widen the product size range, lower the minimum Tm, widen the GC range, or remove the target region. Very AT-rich or GC-rich templates may need a Tm window shifted down or up.</p></details>
+      <details class="faq"><summary>The accession lookup says it is blocked</summary><p>The viewer you're using doesn't allow connections to NCBI. Open the record on NCBI with the link given, copy the FASTA, and use the Paste tab. Opening the tool directly from its own web address usually avoids this.</p></details>
+      <details class="faq"><summary>“The sequence contains characters that are not nucleotides”</summary><p>The input looks like a protein sequence or contains stray text. Paste DNA or RNA bases only, or a standard file format.</p></details>
+      <details class="faq"><summary>Universal mode says sequences are too long to align</summary><p>The built-in alignment handles sequences up to about 6 kb each. Align them first with MAFFT, MUSCLE or Clustal Omega and upload the aligned file, or trim them to the region you want to amplify.</p></details>
+      <details class="faq"><summary>Universal primers have low coverage</summary><p>Raise the maximum degeneracy, lower the variant threshold so more variants are included, allow one more mismatch, or shorten the conserved 3′ end. Check the binding-site viewer to see which sequences are missed; poorly aligned sequences may be a different gene.</p></details>
+      <details class="faq"><summary>Tm values differ from my supplier's calculator</summary><p>Calculators use different models and salt settings. Set Na⁺, Mg²⁺, dNTP and primer concentration to match the supplier's settings for a closer match.</p></details>
+      <details class="faq"><summary>Can I use the tool offline?</summary><p>Yes. Download <code>primer-designer.html</code> and open it in a browser. Everything except NCBI lookups works without a connection; fonts fall back to your system fonts.</p></details>
+    </section>
+
+    <section id="methods">
+      <h2><span class="num">10</span>Methods</h2>
+      <ul>
+        <li><b>Tm:</b> SantaLucia (1998) unified nearest-neighbour parameters, with Mg²⁺ (less dNTP chelation) converted to a Na⁺ equivalent following von Ahsen et al. (2001).</li>
+        <li><b>Ta:</b> Rychlik et al. (1990): 0.3 × Tm(lower primer) + 0.7 × Tm(product) − 14.9, kept between 1 and 7 °C below the lower primer Tm.</li>
+        <li><b>Secondary structure:</b> hairpin, self-dimer and cross-dimer free energies at 37 °C from nearest-neighbour stacking, with loop penalties for hairpins.</li>
+        <li><b>Score:</b> 100 × e<sup>−penalty/14</sup>, where the penalty sums distance from optimum Tm and length, Tm mismatch, 3′ clamp, runs and repeats, secondary structure, 3′ stability, extra template matches, product size and, in universal mode, degeneracy and coverage.</li>
+        <li><b>Alignment:</b> semi-global alignment with affine gap penalties (match +2, mismatch −3, gap open −5, gap extend −2) of each sequence to the reference, with orientation found by shared 10-mers.</li>
+      </ul>
+      <p style="font-size:14px;color:var(--muted)">SantaLucia J. (1998) <i>PNAS</i> 95:1460–1465. von Ahsen N., Wittwer C.T., Schütz E. (2001) <i>Clinical Chemistry</i> 47:1956–1961. Rychlik W., Spencer W.J., Rhoads R.E. (1990) <i>Nucleic Acids Research</i> 18:6409–6412.</p>
+    </section>
+
+    <section id="cite">
+      <h2><span class="num">11</span>Citation and contact</h2>
+      <span class="lockup" style="justify-self:start"><img src="assets/afribiolink-scientific-logo.png" alt="Afribiolink Scientific" width="150" height="126"></span>
+      <p>If the tool helps your work, please cite it as:</p>
+      <pre><code>Afribiolink Academy (2026). Amplicon Primer Designer. Afribiolink Scientific. https://afribiolinks.com</code></pre>
+      <div class="tw"><table><tbody>
+        <tr><th>Programme</th><td>Afribiolink Academy</td></tr>
+        <tr><th>Organisation</th><td>Afribiolink Scientific</td></tr>
+        <tr><th>Email</th><td><a href="mailto:contact@afribiolinks.com">contact@afribiolinks.com</a></td></tr>
+        <tr><th>Website</th><td><a href="https://afribiolinks.com" target="_blank" rel="noopener">afribiolinks.com</a></td></tr>
+      </tbody></table></div>
+    </section>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="in">
+    <div class="fb"><span class="lockup"><img src="assets/afribiolink-scientific-logo.png" alt="Afribiolink Scientific" width="150" height="126"></span><div><b>Afribiolink Academy</b><small>A programme of Afribiolink Scientific</small></div></div>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="primer-designer.html">Primer Designer</a>
+      <a href="mailto:contact@afribiolinks.com">contact@afribiolinks.com</a>
+      <a href="https://afribiolinks.com" target="_blank" rel="noopener">afribiolinks.com</a>
+    </nav>
+    <p class="copy">© <span id="yr">2026</span> Afribiolink Scientific. Primer designs are computational predictions. Confirm specificity with NCBI Primer-BLAST and optimise conditions in the lab before use.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById("yr").textContent=new Date().getFullYear();
+(()=>{const links=[...document.querySelectorAll(".toc a")],secs=links.map(a=>document.querySelector(a.getAttribute("href")));
+  if(!("IntersectionObserver" in window))return;
+  const vis=new Map();
+  const io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target.id,e.isIntersecting));
+    const first=secs.find(s=>vis.get(s.id));if(first)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+first.id))},{rootMargin:"-80px 0px -55% 0px"});
+  secs.forEach(s=>io.observe(s));})();
+</script>
+</body>
+</html>
